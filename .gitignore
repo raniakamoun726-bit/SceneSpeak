@@ -1,2 +1,21 @@
-custom_phrases.json
+# Python generated files
 __pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# Private environment variables
+.env
+
+# User-generated custom phrases
+custom_phrases.json
+custom_phrases.json.tmp
+
+# Testing cache
+.pytest_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
