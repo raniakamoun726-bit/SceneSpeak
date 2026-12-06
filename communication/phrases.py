@@ -3,9 +3,18 @@ phrases.py - Phrase module for SceneSpeak.
 
 Two kinds of phrases:
 
-1. Object-based suggestions  -> suggest_phrases(label)
-   Shown after the app recognises the selected object. User-added phrases
-   linked to that object come first, then the built-in ones.
+1. Object-based suggestions  -> suggest_phrases(label, context="general")
+   Shown after the app recognises the selected object. Order:
+     1. the user's own phrases linked to that object
+     2. built-in phrases for that object in the chosen context
+        (only if a specific context such as "library" was chosen)
+     3. built-in "general" phrases for that object (useful anywhere)
+     4. generic phrases for the chosen context
+     5. generic "general" phrases
+
+   The context is OPTIONAL. The default is "general", whose phrases are
+   useful regardless of where the user is. If a context has no phrases for
+   an object, the object's general phrases are still returned.
 
 2. Custom phrases the user writes themselves
    - Linked to an object:  add_custom_phrase("text", label="laptop")
@@ -14,7 +23,8 @@ Two kinds of phrases:
 
 Custom phrases are saved in custom_phrases.json (next to this file), so
 they are still there after the program is closed. Do NOT commit that file
-to GitHub (add it to .gitignore).
+to GitHub (add it to .gitignore). Custom phrases do not depend on context:
+they are always shown.
 
 The built-in labels (laptop, chair, whiteboard) are PLACEHOLDERS. Once the
 final class list is ready, add or rename keys in PHRASE_LIBRARY.
@@ -23,7 +33,7 @@ final class list is ready, add or rename keys in PHRASE_LIBRARY.
 import json
 import os
 
-DEFAULT_CONTEXT = "classroom"
+DEFAULT_CONTEXT = "general"
 MAX_PHRASE_LENGTH = 200
 
 # Where custom phrases are saved. Tests can change this variable.
@@ -36,45 +46,105 @@ CUSTOM_PHRASES_FILE = os.path.join(
 # ---------------------------------------------------------------------------
 
 # label -> context -> list of phrases
-# To add a new object, copy one entry and change the label and phrases.
+#
+# Rules for adding an object:
+#   - ALWAYS give it a "general" list (phrases that make sense anywhere).
+#   - Add the other contexts only where there is something more specific
+#     to say. A missing context is fine: the general phrases are used.
 PHRASE_LIBRARY = {
     "laptop": {
-        "classroom": [
+        "general": [
             "My laptop is not working.",
             "Can you help me with my laptop, please?",
             "May I borrow a charger, please?",
             "Please wait, I am typing my answer.",
+            "May I use my laptop to type what I want to say?",
+        ],
+        "classroom": [
             "Can I use my laptop to answer?",
+            "Could you share the slides with me, please?",
+        ],
+        "library": [
+            "May I use my laptop here?",
+            "Is there a power socket nearby?",
+            "Where is the quiet study area?",
+        ],
+        "cafeteria": [
+            "Is there a power socket near this table?",
+            "Could you watch my laptop for a moment, please?",
+        ],
+        "home": [
+            "Could you pass me my laptop, please?",
+            "Can you help me connect to the Wi-Fi?",
         ],
     },
     "chair": {
-        "classroom": [
+        "general": [
             "May I have a chair, please?",
             "Can I sit here?",
             "Could you move the chair for me, please?",
+            "I would like to sit down.",
+        ],
+        "classroom": [
             "I need a chair closer to the front.",
+        ],
+        "library": [
+            "Is this seat free?",
+            "May I sit at this table?",
+        ],
+        "cafeteria": [
+            "Is this seat taken?",
+            "May I sit with you?",
+        ],
+        "home": [
+            "Could you bring me a chair, please?",
+            "Please move the chair closer to the table.",
         ],
     },
     "whiteboard": {
-        "classroom": [
+        "general": [
             "I cannot see the whiteboard.",
-            "Could you write that on the whiteboard, please?",
+            "Could you write that down for me, please?",
             "Can you repeat what is on the whiteboard?",
             "Could you write it larger, please?",
             "May I take a photo of the whiteboard?",
         ],
+        "classroom": [
+            "Could you write that on the whiteboard, please?",
+            "Could you leave it up a little longer, please?",
+        ],
+        # No library / cafeteria / home phrases on purpose: the general
+        # phrases above are used instead.
     },
 }
 
-# Used when the label is unknown, or to fill up the list if there are
-# fewer phrases than `limit`.
+# Phrases that do not depend on any object. Used when the label is unknown,
+# or to fill up the list when there are fewer phrases than `limit`.
 GENERIC_PHRASES = {
-    "classroom": [
+    "general": [
         "Excuse me, I need help.",
         "Can you repeat that, please?",
         "I have a question.",
         "Please wait a moment.",
         "Thank you.",
+    ],
+    "classroom": [
+        "May I ask a question?",
+        "Could you explain that again, please?",
+    ],
+    "library": [
+        "Where can I find this book?",
+        "Could you help me find something, please?",
+    ],
+    "cafeteria": [
+        "May I order this, please?",
+        "What is in this dish, please?",
+        "Where do I pay?",
+    ],
+    "home": [
+        "Could you help me, please?",
+        "I am hungry.",
+        "I would like some water, please.",
     ],
 }
 
@@ -103,6 +173,14 @@ def _clean_phrase(phrase):
     if len(phrase) > MAX_PHRASE_LENGTH:
         return ""
     return phrase
+
+
+def _resolve_context(context):
+    """Return a known context name. Missing or unknown -> "general"."""
+    context = normalize_label(context)
+    if context in GENERIC_PHRASES:
+        return context
+    return DEFAULT_CONTEXT
 
 
 def _empty_store():
@@ -223,24 +301,34 @@ def get_custom_phrases(label=None):
 def suggest_phrases(label, context=DEFAULT_CONTEXT, limit=5):
     """Return phrases for the recognised object `label`.
 
-    Order: the user's own phrases for this object first (they are always
-    included), then built-in phrases, then generic phrases, up to `limit`.
-    General custom phrases are NOT mixed in here; show them separately
-    with get_custom_phrases().
+    `context` is optional. The default, "general", gives phrases that are
+    useful anywhere. A specific context ("classroom", "library",
+    "cafeteria", "home") puts more specific phrases first, followed by the
+    object's general phrases, so nothing is lost if that context has no
+    phrases for the object. An unknown context is treated as "general".
+
+    Order: the user's own phrases for this object (always included, never
+    cut by `limit`), then built-in phrases up to `limit`.
 
     Always returns a non-empty list, so the UI never has to handle an
     empty result.
     """
     label = normalize_label(label)
-    context = normalize_label(context)
-    if context not in GENERIC_PHRASES:
-        context = DEFAULT_CONTEXT
+    context = _resolve_context(context)
 
     result = get_custom_phrases(label) if label else []
     seen = {p.lower() for p in result}
 
-    built_in = PHRASE_LIBRARY.get(label, {}).get(context, [])
-    for phrase in list(built_in) + GENERIC_PHRASES[context]:
+    object_phrases = PHRASE_LIBRARY.get(label, {})
+    candidates = []
+    if context != DEFAULT_CONTEXT:
+        candidates += object_phrases.get(context, [])
+    candidates += object_phrases.get(DEFAULT_CONTEXT, [])
+    if context != DEFAULT_CONTEXT:
+        candidates += GENERIC_PHRASES[context]
+    candidates += GENERIC_PHRASES[DEFAULT_CONTEXT]
+
+    for phrase in candidates:
         if len(result) >= limit:
             break
         if phrase.lower() not in seen:
@@ -256,23 +344,28 @@ def get_supported_labels():
     return sorted(PHRASE_LIBRARY.keys())
 
 
+def get_supported_contexts():
+    """Return the contexts that can be passed to suggest_phrases()."""
+    return sorted(GENERIC_PHRASES.keys())
+
+
 if __name__ == "__main__":
     # Quick manual test (uses a temporary file, so nothing is left behind)
     import tempfile
 
     CUSTOM_PHRASES_FILE = os.path.join(tempfile.mkdtemp(), "demo.json")
 
-    print("Supported labels:", get_supported_labels())
+    print("Supported labels:  ", get_supported_labels())
+    print("Supported contexts:", get_supported_contexts())
+
     add_custom_phrase("My laptop is called Bob.", label="laptop")
     add_custom_phrase("I need to go to the toilet.")
 
-    print("\nSuggestions for 'laptop':")
-    for p in suggest_phrases("laptop"):
-        print("  -", p)
-
-    print("\nSuggestions for 'banana' (unknown object):")
-    for p in suggest_phrases("banana"):
-        print("  -", p)
+    for lbl, ctx in [("laptop", "general"), ("laptop", "library"),
+                     ("whiteboard", "cafeteria"), ("banana", "home")]:
+        print(f"\n{lbl} / {ctx}:")
+        for p in suggest_phrases(lbl, ctx):
+            print("  -", p)
 
     print("\nMy phrases (no object needed):")
     for p in get_custom_phrases():
