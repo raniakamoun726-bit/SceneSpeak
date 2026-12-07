@@ -27,10 +27,16 @@ Assigned responsibilities:
 - TensorFlow development with Yassin.
 
 Completed contributions:
+- Compared datasets for the project and recommended Open Images V7 (4 Dec 2026).
+- Counted the usable boxes of 45 candidate classes in Open Images and proposed the first list of 10 classes (7 Dec 2026).
+- Downloaded a small sample with FiftyOne: 100 photos for each of the 10 classes.
+- Cut the boxes out into 1,295 crops and checked that they are suitable for classification.
+- Wrote the class list, the steps and the results in `ml/README.md`.
 
 Independent contributions without AI:
 
 AI-assisted contributions:
+- The dataset comparison, the box counting, the scripts in `ml/` (`class_list.py`, `download_sample.py`, `crop_sample.py`, `count_boxes.py`) and the sample dataset section of `ml/README.md` were made with the help of an AI assistant (Claude).
 
 Yassin — Machine Learning
 

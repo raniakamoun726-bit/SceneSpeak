@@ -13,6 +13,11 @@ venv/
 custom_phrases.json
 custom_phrases.json.tmp
 
+# Dataset images and trained model files (too big for GitHub and Moodle)
+ml/data/
+*.keras
+*.h5
+
 # Testing cache
 .pytest_cache/
 
