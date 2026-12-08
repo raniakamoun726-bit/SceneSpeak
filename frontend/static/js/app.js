@@ -295,9 +295,19 @@
     $$("#rate-group button").forEach(b => b.setAttribute("aria-checked", Math.abs(+b.dataset.rate - Speech.settings.rate) < 0.01));
     $("#volume").value = Speech.settings.volume;
     Speech.ready.then(() => {
-      $("#speech-source").textContent = Speech.source() === "server" ? "Voice: SceneSpeak speech module" : "Voice: this device";
+      const voices = Speech.voices();
+      $("#voice-row").hidden = voices.length < 2;
+      $("#voice-group").innerHTML = voices.map(v =>
+        `<button role="radio" data-voice="${UI.esc(v)}" aria-checked="${v === Speech.settings.voice}">${UI.esc(v)}</button>`).join("");
+      $("#speech-source").textContent = Speech.source() === "server" ? "Voice: Gemini text-to-speech" : "Voice: this device";
     });
   }
+  $("#voice-group").addEventListener("click", e => {
+    const b = e.target.closest("[data-voice]"); if (!b) return;
+    Speech.setVoice(b.dataset.voice);
+    renderSpeechControls();
+    speakWith(state.phrase, $("#speak-btn")); // let the user hear the new voice right away
+  });
   $("#rate-group").addEventListener("click", e => {
     const b = e.target.closest("[data-rate]"); if (!b) return;
     Speech.setRate(+b.dataset.rate);
@@ -312,6 +322,7 @@
     $("#say-object").textContent = state.sayFrom === "myphrases" ? "⭐ My phrase" : `${Labels.icon(label)} ${label ? Labels.pretty(label) : "Something else"}`;
     const card = $("#say-card"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
     renderSpeechControls();
+    Speech.prefetch(state.phrase);
   });
   $("#speak-btn").addEventListener("click", e => speakWith(state.phrase, e.currentTarget));
   $("#say-other").addEventListener("click", () => UI.go(state.sayFrom, "back"));
