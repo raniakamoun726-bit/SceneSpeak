@@ -298,15 +298,27 @@
       const voices = Speech.voices();
       $("#voice-row").hidden = voices.length < 2;
       $("#voice-group").innerHTML = voices.map(v =>
-        `<button role="radio" data-voice="${UI.esc(v)}" aria-checked="${v === Speech.settings.voice}">${UI.esc(v)}</button>`).join("");
-      $("#speech-source").textContent = Speech.source() === "server" ? "Voice: Gemini text-to-speech" : "Voice: this device";
+        `<button role="radio" tabindex="${v === Speech.settings.voice ? "0" : "-1"}" data-voice="${UI.esc(v)}" aria-checked="${v === Speech.settings.voice}">${UI.esc(v)}</button>`).join("");
+      $("#speech-source").textContent = Speech.source();
     });
   }
+  window.addEventListener("scenespeak:speech-source-change", () => {
+    $("#speech-source").textContent = Speech.source();
+    $("#voice-row").hidden = true;
+  });
   $("#voice-group").addEventListener("click", e => {
     const b = e.target.closest("[data-voice]"); if (!b) return;
     Speech.setVoice(b.dataset.voice);
     renderSpeechControls();
     speakWith(state.phrase, $("#speak-btn")); // let the user hear the new voice right away
+  });
+  $("#voice-group").addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    const radios = [...$("#voice-group").querySelectorAll('[role="radio"]')];
+    const current = radios.indexOf(document.activeElement);
+    if (current < 0 || radios.length < 2) return;
+    e.preventDefault();
+    radios[(current + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1) + radios.length) % radios.length].click();
   });
   $("#rate-group").addEventListener("click", e => {
     const b = e.target.closest("[data-rate]"); if (!b) return;

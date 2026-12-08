@@ -1,49 +1,36 @@
-"""
-tts.py - text-to-speech for SceneSpeak with Gemini TTS (Google AI Studio).
+"""Gemini text-to-speech for SceneSpeak.
 
-Interface used by backend/speech_adapter.py:
-
-    synthesize(text, voice=None)  ->  (wav_bytes, "audio/wav")
-    VOICES, DEFAULT_VOICE
-
-Setup (once):
-    Put your Gemini API key in a file called .env in the project folder:
-        GEMINI_API_KEY=your-key-here
-    .env is in .gitignore, so the key never goes to GitHub.
-
-If no key is set, is_ready() is False and the app keeps using the
-device's own voice, so nothing breaks.
-
-Every phrase is saved in speech/cache/ the first time it is spoken, so
-repeated phrases play instantly and do not use the free daily quota.
+The public interface is ``synthesize(text, voice=None) -> (wav_bytes, mime)``.
+Gemini calls are made only on a cache miss. Cached audio is checked and repaired
+in place when it contains the nested WAV header produced by older code.
 """
 
 import base64
+import binascii
 import hashlib
 import io
 import json
 import os
 import pathlib
-import re
+import threading
 import urllib.error
 import urllib.request
 import wave
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE_DIR = pathlib.Path(__file__).resolve().parent / "cache"
-
 MODEL = os.environ.get("SCENESPEAK_TTS_MODEL", "gemini-3.8-flash-tts")
-VOICES = ["Lumi", "Bodi"]          # Lumi: warm and approachable. Bodi: quiet and calm.
+# Both voices are in the Gemini 3.8 extended voice library.
+VOICES = ["Lumi", "Bodi"]
 DEFAULT_VOICE = "Lumi"
-# Only the phrase is sent. A style instruction in the text is read aloud by
-# this model, and it does not accept a separate instruction, so the tone
-# comes from the voice itself (Lumi is warm, Bodi is calm).
 TIMEOUT_SECONDS = 30
-API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
 
 def _load_env_file():
-    """Read KEY=value lines from .env (no extra package needed)."""
+    """Load local .env for normal app startup; tests can disable file access."""
+    if os.environ.get("SCENESPEAK_SKIP_DOTENV") == "1":
+        return
     env_file = ROOT / ".env"
     if not env_file.exists():
         return
@@ -62,80 +49,170 @@ def _api_key():
 
 
 def is_ready():
-    """True when an API key is set."""
     return bool(_api_key())
 
 
-def _to_wav(pcm, rate):
-    """Gemini returns raw 16-bit mono PCM. Wrap it in a WAV header so browsers can play it."""
-    buffer = io.BytesIO()
-    with wave.open(buffer, "wb") as wav:
+def _to_wav(audio, rate=24000):
+    """Return a clean mono, 16-bit PCM WAV from PCM samples or an input WAV."""
+    if isinstance(audio, bytearray):
+        audio = bytes(audio)
+    if not isinstance(audio, bytes) or not audio:
+        raise RuntimeError("Gemini TTS returned empty or invalid audio.")
+
+    if audio[:4] == b"RIFF" and audio[8:12] == b"WAVE":
+        try:
+            with wave.open(io.BytesIO(audio), "rb") as source:
+                if source.getnchannels() != 1 or source.getsampwidth() != 2:
+                    raise RuntimeError("Unsupported Gemini audio format; expected mono 16-bit PCM.")
+                expected_bytes = source.getnframes() * 2
+                rate = source.getframerate()
+                audio = source.readframes(source.getnframes())
+        except (wave.Error, EOFError) as error:
+            raise RuntimeError("Gemini returned an invalid WAV file.") from error
+        if len(audio) != expected_bytes:
+            raise RuntimeError("Gemini returned a truncated WAV file.")
+
+    if rate < 8000 or rate > 192000:
+        raise RuntimeError("Gemini returned an unsupported audio sample rate.")
+    if len(audio) < 2 or len(audio) % 2:
+        raise RuntimeError("Gemini returned incomplete 16-bit PCM audio.")
+
+    out = io.BytesIO()
+    with wave.open(out, "wb") as wav:
         wav.setnchannels(1)
         wav.setsampwidth(2)
         wav.setframerate(rate)
-        wav.writeframes(pcm)
-    return buffer.getvalue()
+        wav.writeframes(audio)
+    return out.getvalue()
 
 
 def _cache_path(text, voice):
-    key = hashlib.sha1(f"{MODEL}|{voice}|{text}".encode("utf-8")).hexdigest()
-    return CACHE_DIR / f"{key}.wav"
+    digest = hashlib.sha1(f"{MODEL}|{voice}|{text}".encode("utf-8")).hexdigest()
+    return CACHE_DIR / f"{digest}.wav"
+
+
+def _validate_cached(data):
+    """Validate cached WAV data and return clean bytes, repairing nested WAVs."""
+    try:
+        with wave.open(io.BytesIO(data), "rb") as cached:
+            if cached.getnchannels() != 1 or cached.getsampwidth() != 2:
+                raise RuntimeError("Cached speech has an unsupported audio format.")
+            expected_bytes = cached.getnframes() * 2
+            rate = cached.getframerate()
+            frames = cached.readframes(cached.getnframes())
+    except (wave.Error, EOFError) as error:
+        raise RuntimeError("Cached speech is not a valid WAV recording.") from error
+    if (rate < 8000 or rate > 192000 or len(frames) < 2 or len(frames) % 2
+            or len(frames) != expected_bytes):
+        raise RuntimeError("Cached speech is incomplete or has an invalid sample rate.")
+    # Old files wrapped a complete WAV inside another WAV's PCM frame section.
+    if frames[:4] == b"RIFF" and frames[8:12] == b"WAVE":
+        return _to_wav(frames, rate)
+    return data
+
+
+def _extract_audio(data):
+    """Read audio bytes from the current Interactions response (or legacy shape)."""
+    try:
+        # Current Interactions API: steps[].content[] contains audio data.
+        for step in data.get("steps", []):
+            if step.get("type") == "model_output":
+                for content in step.get("content", []):
+                    if content.get("type") == "audio" and content.get("data"):
+                        return base64.b64decode(content["data"], validate=True)
+        # Tolerate cached/test fixtures or older generateContent responses.
+        part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
+        return base64.b64decode(part["data"], validate=True)
+    except (KeyError, IndexError, TypeError, ValueError, binascii.Error):
+        raise RuntimeError("Gemini TTS returned no valid audio.") from None
+
+
+def _request_body(text, voice):
+    return {
+        "model": MODEL,
+        "input": [{"type": "user_input", "content": [{"type": "text", "text": text}]}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voice}]},
+    }
+
+
+_LOCKS_GUARD = threading.Lock()
+_CACHE_LOCKS = {}
+
+
+def _lock_for(path):
+    key = str(path)
+    with _LOCKS_GUARD:
+        return _CACHE_LOCKS.setdefault(key, threading.Lock())
+
+
+def _friendly_http_error(error):
+    if error.code == 429:
+        return "Gemini TTS quota reached (HTTP 429)."
+    detail = error.read().decode("utf-8", "replace")
+    try:
+        api_error = json.loads(detail).get("error", {})
+        message = api_error.get("message", "")
+        status = api_error.get("status", "")
+    except (ValueError, AttributeError):
+        message, status = "", ""
+    if status == "RESOURCE_EXHAUSTED" or "quota" in message.lower():
+        return "Gemini TTS quota reached."
+    return f"Gemini TTS request failed (HTTP {error.code})."
 
 
 def synthesize(text, voice=None):
-    """Return (wav_bytes, "audio/wav") for the text. Raises RuntimeError on failure."""
+    """Return (valid WAV bytes, 'audio/wav'); raise RuntimeError on failure."""
     text = " ".join(str(text).split())
     if not text:
         raise RuntimeError("Nothing to say.")
+    if len(text) > 300:
+        raise RuntimeError("The phrase is too long to read aloud.")
     if not is_ready():
         raise RuntimeError("GEMINI_API_KEY is not set.")
     voice = voice if voice in VOICES else DEFAULT_VOICE
-
     cached = _cache_path(text, voice)
-    if cached.exists():
-        return cached.read_bytes(), "audio/wav"
 
-    body = {
-        "contents": [{"parts": [{"text": text}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
-        },
-    }
-    request = urllib.request.Request(
-        API_URL.format(model=MODEL),
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": _api_key()},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            data = json.loads(response.read())
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", "replace")[:300]
-        raise RuntimeError(f"Gemini TTS error {error.code}: {detail}") from None
-    except (urllib.error.URLError, TimeoutError) as error:
-        raise RuntimeError(f"Could not reach Gemini TTS: {error}") from None
+    # The per-cache lock prevents simultaneous prefetch/play requests from
+    # generating and charging for the same phrase twice in this server process.
+    with _lock_for(cached):
+        if cached.exists():
+            old_data = cached.read_bytes()
+            clean = _validate_cached(old_data)
+            if clean != old_data:
+                temporary = cached.with_suffix(".wav.tmp")
+                temporary.write_bytes(clean)
+                temporary.replace(cached)
+            return clean, "audio/wav"
 
-    try:
-        part = data["candidates"][0]["content"]["parts"][0]["inlineData"]
-    except (KeyError, IndexError):
-        raise RuntimeError("Gemini TTS returned no audio.") from None
+        request = urllib.request.Request(
+            API_URL,
+            data=json.dumps(_request_body(text, voice)).encode("utf-8"),
+            headers={"Content-Type": "application/json", "x-goog-api-key": _api_key()},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                response_data = json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            raise RuntimeError(_friendly_http_error(error)) from None
+        except (urllib.error.URLError, TimeoutError) as error:
+            raise RuntimeError(f"Could not reach Gemini TTS: {error}") from None
+        except (ValueError, TypeError) as error:
+            raise RuntimeError("Gemini TTS returned an invalid response.") from error
 
-    pcm = base64.b64decode(part["data"])
-    match = re.search(r"rate=(\d+)", part.get("mimeType", ""))
-    wav = _to_wav(pcm, int(match.group(1)) if match else 24000)
-
-    CACHE_DIR.mkdir(exist_ok=True)
-    cached.write_bytes(wav)
-    return wav, "audio/wav"
+        wav_data = _to_wav(_extract_audio(response_data))
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        temporary = cached.with_suffix(".wav.tmp")
+        temporary.write_bytes(wav_data)
+        temporary.replace(cached)
+        return wav_data, "audio/wav"
 
 
 if __name__ == "__main__":
-    # Quick test: python -m speech.tts  -> writes test_lumi.wav and test_bodi.wav
-    print("Key set:", is_ready(), "| model:", MODEL)
-    for v in VOICES:
-        audio, _ = synthesize("Could you help me with my laptop, please?", v)
-        out = ROOT / f"test_{v.lower()}.wav"
+    print("Gemini TTS configured:", is_ready())
+    for selected_voice in VOICES:
+        audio, _ = synthesize("Could you help me with my laptop, please?", selected_voice)
+        out = ROOT / f"test_{selected_voice.lower()}.wav"
         out.write_bytes(audio)
-        print("wrote", out, len(audio), "bytes")
+        print("wrote", out.name, len(audio), "bytes")

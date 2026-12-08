@@ -33,7 +33,4 @@ def speak(text, voice=None):
     Raises RuntimeError if the speech service fails."""
     if not is_connected():
         return None
-    try:
-        return tts.synthesize(text, voice)
-    except TypeError:
-        return tts.synthesize(text)  # a module without voice choice
+    return tts.synthesize(text, voice)

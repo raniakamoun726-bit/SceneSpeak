@@ -74,13 +74,13 @@ def predict_object(cropped_image):
 
 Nothing else needs to change: `backend/model_adapter.py` finds it automatically and the screen shows the model's answer. If you need a different input (for example a NumPy array of 224 x 224), change only `_to_model_input()` in `model_adapter.py`. Labels must match `ml/class_list.py`.
 
-**Text-to-speech.** `speech/tts.py` uses Gemini TTS from Google AI Studio (model `gemini-3.8-flash-tts`, voices **Lumi** and **Bodi**). Setup on the computer that runs the server:
+**Text-to-speech.** `speech/tts.py` uses the Gemini 3.8 TTS Interactions API (model `gemini-3.8-flash-tts`). The **Lumi** and **Bodi** selections are preserved from Gemini's extended voice library. Setup on the computer that runs the server:
 
 1. Create a Gemini API key in Google AI Studio.
 2. Make a file `.env` in the project folder with one line: `GEMINI_API_KEY=your-key`. `.env` is in `.gitignore`, so the key never goes to GitHub.
 3. Run `python main.py`. Test with `python -m speech.tts` (writes `test_lumi.wav` and `test_bodi.wav`).
 
-The Say it screen then shows a Voice switch (Lumi or Bodi), and Speed and Volume still work. Each phrase is saved in `speech/cache/` the first time it is spoken, so repeats are instant and do not use the free quota; the Say it screen also starts making the audio as soon as it opens. Without a key, or if Gemini cannot be reached, the device's own voice is used. Note: style instructions are not sent, because this model reads them aloud; the voice choice sets the tone.
+The Say it screen then shows a Voice switch (Lumi or Bodi), and Speed and Volume still work. Each phrase is saved in `speech/cache/` the first time it is spoken, so repeats use the cached WAV. Opening Say it prefetches audio; simultaneous prefetch/play requests for the same phrase share one request, and the server serializes generation per cache entry. Gemini quota or service errors automatically switch playback to the device voice, with the selected source announced on screen. Existing nested-WAV cache entries are repaired in place when read. Offline TTS checks run with `py -m unittest tests.test_tts`; they do not read `.env` or contact Gemini.
 
 **Phrases (Zeng Xuan).** Already connected through `communication/phrases.py`; no change needed.
 
