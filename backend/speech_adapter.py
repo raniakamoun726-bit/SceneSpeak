@@ -1,29 +1,39 @@
 """
 speech_adapter.py - connects the server to the text-to-speech module.
 
-Speech is Anis's part (see CONTRIBUTIONS.md). The interface this adapter
-expects, still to be confirmed with Anis, is a file speech/tts.py with:
+The speech module is speech/tts.py (Gemini TTS). It provides:
 
-    synthesize(text)  ->  (audio_bytes, mime_type)     e.g. (b"...", "audio/mpeg")
+    synthesize(text, voice=None)  ->  (audio_bytes, mime_type)
+    VOICES, DEFAULT_VOICE, is_ready()
 
-When that file exists, POST /api/speak returns the audio from it.
-Until then the frontend uses the browser's built-in voice, so reading
-aloud already works in the prototype.
+When the module is missing, or no API key is set, is_connected() is False
+and the frontend uses the device's built-in voice instead.
 """
 
 try:
-    from speech.tts import synthesize  # added by the speech module later
+    from speech import tts
 except ImportError:
-    synthesize = None
+    tts = None
 
 
 def is_connected():
-    """True when server-side speech is available."""
-    return synthesize is not None
+    """True when server-side speech can be used right now."""
+    return tts is not None and (not hasattr(tts, "is_ready") or tts.is_ready())
 
 
-def speak(text):
-    """Return (audio_bytes, mime_type), or None when speech is not connected."""
-    if synthesize is None:
+def voices():
+    """The voices the user can choose from, and the default one."""
+    if not is_connected():
+        return [], None
+    return list(getattr(tts, "VOICES", [])), getattr(tts, "DEFAULT_VOICE", None)
+
+
+def speak(text, voice=None):
+    """Return (audio_bytes, mime_type), or None when speech is not connected.
+    Raises RuntimeError if the speech service fails."""
+    if not is_connected():
         return None
-    return synthesize(text)
+    try:
+        return tts.synthesize(text, voice)
+    except TypeError:
+        return tts.synthesize(text)  # a module without voice choice

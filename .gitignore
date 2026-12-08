@@ -19,3 +19,7 @@ custom_phrases.json.tmp
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Text-to-speech audio cache and test files
+speech/cache/
+test_*.wav

@@ -3,17 +3,29 @@
    The SceneSpeak flow:
    home -> select (circle it) -> result (what is it?) -> phrases -> say
    plus "My phrases" from the home screen.
+
+   The user can circle up to 3 things. Each one becomes an "object":
+   { crop: { blob, url }, label, result }. The tabs on "What is it?"
+   and "What to say" switch between them (state.active).
    ========================================================= */
 
 (() => {
+  const MAX_OBJECTS = 3;
+  const PLACES_KEY = "scenespeak-places";
+
   const state = {
-    context: "general",   // optional place; "general" = anywhere
+    context: "general",   // optional place; "general" = anywhere, or a place the user typed
+    knownContexts: ["general"],
+    customPlaces: [],     // places the user typed before (kept on this device)
     labels: [],           // object labels the phrase module knows
-    crop: null,           // { blob, url } of the circled area
-    label: null,          // the object the user confirmed
+    objects: [],          // the circled things
+    active: 0,            // which object the screens show
     phrase: "",           // the phrase being said
     sayFrom: "phrases",   // where "back" goes from the say screen
   };
+  try { state.customPlaces = JSON.parse(localStorage.getItem(PLACES_KEY)) || []; } catch (e) { /* none yet */ }
+
+  const activeObject = () => state.objects[state.active] || { label: null, crop: null };
 
   // Where each back button leads
   const BACK = { select: "home", result: "select", phrases: "result", myphrases: "home" };
@@ -21,24 +33,66 @@
   // Remove the splash after its animation
   setTimeout(() => $("#splash")?.remove(), 1700);
 
-  /* =================== HOME =================== */
+  /* =================== HOME: place (optional) =================== */
+  function placeName(ctx) { return ctx === "general" ? "General" : Labels.pretty(ctx); }
+
+  function renderContexts() {
+    const builtIn = state.knownContexts;
+    const typed = state.customPlaces.filter(p => !builtIn.includes(p));
+    const chip = (ctx, icon) => `
+      <button type="button" class="chip" data-ctx="${UI.esc(ctx)}" aria-pressed="${ctx === state.context}">
+        <span class="emoji">${icon}</span>${UI.esc(placeName(ctx))}
+      </button>`;
+    $("#contexts").innerHTML =
+      builtIn.map(c => chip(c, Labels.contextIcon(c))).join("") +
+      typed.map(c => chip(c, "📍")).join("") +
+      `<button type="button" class="chip" data-other aria-pressed="false" aria-expanded="${!$("#place-form").hidden}">
+        <span class="emoji">✏️</span>Somewhere else
+      </button>`;
+    // Be honest: phrases.py only has phrases for its own places
+    const note = $("#place-note");
+    const isTyped = !builtIn.includes(state.context);
+    note.hidden = !isTyped;
+    if (isTyped) note.textContent = `Phrases for "${placeName(state.context)}" use the General list for now.`;
+  }
+
   async function loadContexts() {
-    let contexts = ["general"];
     try {
       const data = await Api.contexts();
-      contexts = [data.default, ...data.contexts.filter(c => c !== data.default)];
+      state.knownContexts = [data.default, ...data.contexts.filter(c => c !== data.default)];
     } catch (e) { /* server not reachable: "general" only */ }
-    $("#contexts").innerHTML = contexts.map(c => `
-      <button type="button" class="chip" data-ctx="${UI.esc(c)}" aria-pressed="${c === state.context}">
-        <span class="emoji">${Labels.contextIcon(c)}</span>${UI.esc(Labels.pretty(c))}
-      </button>`).join("");
+    renderContexts();
   }
+
   $("#contexts").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
+    if (b.hasAttribute("data-other")) {
+      const form = $("#place-form");
+      form.hidden = !form.hidden;
+      renderContexts();
+      if (!form.hidden) $("#place-input").focus();
+      return;
+    }
     state.context = b.dataset.ctx;
-    $$("#contexts .chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("#place-form").hidden = true;
+    renderContexts();
   });
 
+  $("#place-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const typed = $("#place-input").value.trim().replace(/\s+/g, " ").toLowerCase();
+    if (!typed) { $("#place-input").focus(); return; }
+    state.context = typed;
+    if (!state.knownContexts.includes(typed)) {
+      state.customPlaces = [typed, ...state.customPlaces.filter(p => p !== typed)].slice(0, 3);
+      try { localStorage.setItem(PLACES_KEY, JSON.stringify(state.customPlaces)); } catch (err) { /* not important */ }
+    }
+    $("#place-input").value = "";
+    $("#place-form").hidden = true;
+    renderContexts();
+  });
+
+  /* =================== HOME: photo =================== */
   function openPhoto(src) {
     const img = $("#photo");
     img.onload = () => { UI.go("select"); };
@@ -54,19 +108,46 @@
   $("#open-myphrases").addEventListener("click", () => UI.go("myphrases"));
 
   /* =================== SELECT (circle it) =================== */
+  function updateSelectButtons() {
+    const n = lasso.count;
+    $("#use-area").disabled = n === 0;
+    $("#use-area").textContent = n > 1 ? `Use these ${n} areas` : "Use this area";
+    $("#undo-area").disabled = n === 0;
+  }
   const lasso = new Lasso($("#photo"), $("#lasso"), status => {
-    $("#use-area").disabled = status !== "done";
-    $("#draw-hint").classList.toggle("gone", status === "drawing" || status === "done");
+    updateSelectButtons();
+    $("#draw-hint").classList.toggle("gone", lasso.count > 0 || status === "drawing");
     if (status === "too-small") UI.toast("Draw a bigger circle around the object.");
-  });
+    if (status === "limit") UI.toast(`You can circle up to ${MAX_OBJECTS} things. Undo one to change it.`);
+  }, MAX_OBJECTS);
   UI.onEnter("select", () => { lasso.clear(); lasso.fit(); });
-  $("#redraw").addEventListener("click", () => lasso.clear());
+  $("#undo-area").addEventListener("click", () => lasso.undo());
   $("#whole-photo").addEventListener("click", () => lasso.selectAll());
   $("#use-area").addEventListener("click", async () => {
-    state.crop = await lasso.crop();
+    const crops = await lasso.crops();
+    state.objects = crops.map(crop => ({ crop, label: null, result: null }));
+    state.active = 0;
     UI.go("result");
     recognise();
   });
+
+  /* =================== Object tabs (shared by two screens) =================== */
+  function renderTabs(containerSel) {
+    const box = $(containerSel);
+    box.hidden = state.objects.length < 2;
+    box.innerHTML = state.objects.map((o, i) => `
+      <button type="button" class="object-tab" role="tab" data-i="${i}" aria-selected="${i === state.active}">
+        <span class="num">${i + 1}</span><img src="${o.crop.url}" alt="">
+        ${o.label === null ? "Choose" : UI.esc(o.label ? Labels.pretty(o.label) : "Something else")}
+      </button>`).join("");
+  }
+  function onTab(containerSel, render) {
+    $(containerSel).addEventListener("click", e => {
+      const b = e.target.closest(".object-tab"); if (!b) return;
+      state.active = +b.dataset.i;
+      render();
+    });
+  }
 
   /* =================== RESULT (what is it?) =================== */
   async function loadLabels() {
@@ -83,48 +164,62 @@
       </button>`).join("");
   }
 
+  function renderResult() {
+    const o = activeObject();
+    renderTabs("#result-tabs");
+    $("#crop-img").src = o.crop ? o.crop.url : "";
+    const r = o.result;
+    if (o.label !== null && (!r || r.label !== o.label)) {
+      // the user picked something other than the prediction
+      $("#guess").innerHTML = `<p class="guess-status">You chose</p>
+        <p class="guess-label">${o.label ? Labels.icon(o.label) + " " + UI.esc(Labels.pretty(o.label)) : "❔ Something else"}</p>`;
+      $("#label-title").textContent = "Change what it is";
+    } else if (r && r.label) {
+      const conf = r.placeholder
+        ? `<span class="pill amber">Temporary prediction</span>` // until the TensorFlow model is ready
+        : (r.confidence != null ? `<span class="pill blue">${Math.round(r.confidence * 100)}% sure</span>` : "");
+      $("#guess").innerHTML = `<p class="guess-status">This looks like</p>
+        <p class="guess-label">${Labels.icon(r.label)} ${UI.esc(Labels.pretty(r.label))}</p>
+        <div class="guess-meta">${conf}</div>`;
+      $("#label-title").textContent = "Not right? Choose what it is";
+    } else {
+      $("#guess").innerHTML = `<p class="guess-status">${r && r.failed ? "Could not reach the app server." : "What did you circle?"}</p>
+        <div class="guess-meta"><span class="pill amber">${r && r.failed ? "Offline" : "No prediction"}</span></div>`;
+      $("#label-title").textContent = "Choose what it is";
+    }
+    renderLabelGrid(o.label);
+    const missing = state.objects.filter(x => x.label === null).length;
+    $("#confirm-label").disabled = missing > 0;
+    $("#confirm-label").textContent = missing > 0 && state.objects.length > 1 ? `Choose what number ${state.objects.findIndex(x => x.label === null) + 1} is` : "Yes, show phrases";
+  }
+
   async function recognise() {
-    $("#crop-img").src = state.crop.url;
+    const o0 = activeObject();
+    $("#crop-img").src = o0.crop.url;
+    renderTabs("#result-tabs");
     $("#scan").classList.add("on");
     $("#guess").innerHTML = `<p class="guess-status">Looking at your photo…</p>`;
     $("#label-group").hidden = true;
     $("#result-bar").hidden = true;
-    state.label = null;
 
     const wait = new Promise(r => setTimeout(r, 900)); // let the scan animation play
-    let result = null, failed = false;
-    try { [result] = await Promise.all([Api.predict(state.crop.blob), wait, loadLabels()]); }
-    catch (e) { failed = true; await wait; await loadLabels(); }
+    await Promise.all([wait, loadLabels(), ...state.objects.map(async o => {
+      try { o.result = await Api.predict(o.crop.blob); o.label = o.result.label || null; }
+      catch (e) { o.result = { label: null, failed: true }; o.label = null; }
+    })]);
     $("#scan").classList.remove("on");
-
-    if (result && result.label) {
-      state.label = result.label;
-      // placeholder = temporary answer from the server until the TensorFlow model is ready
-      const conf = result.placeholder
-        ? `<span class="pill amber">Temporary prediction</span>`
-        : (result.confidence != null ? `<span class="pill blue">${Math.round(result.confidence * 100)}% sure</span>` : "");
-      $("#guess").innerHTML = `<p class="guess-status">This looks like</p>
-        <p class="guess-label">${Labels.icon(result.label)} ${UI.esc(Labels.pretty(result.label))}</p>
-        <div class="guess-meta">${conf}</div>`;
-      $("#label-title").textContent = "Not right? Choose what it is";
-    } else {
-      $("#guess").innerHTML = `<p class="guess-status">${failed ? "Could not reach the app server." : "What did you circle?"}</p>
-        <div class="guess-meta"><span class="pill amber">${failed ? "Offline" : "No prediction"}</span></div>`;
-      $("#label-title").textContent = "Choose what it is";
-    }
-    renderLabelGrid(state.label);
     $("#label-group").hidden = false;
     $("#result-bar").hidden = false;
-    $("#confirm-label").disabled = state.label === null;
+    renderResult();
   }
 
+  onTab("#result-tabs", renderResult);
   $("#labels").addEventListener("click", e => {
     const b = e.target.closest(".label-btn"); if (!b) return;
-    state.label = b.dataset.label;
-    $$("#labels .label-btn").forEach(x => x.setAttribute("aria-pressed", x === b));
-    $("#confirm-label").disabled = false;
+    activeObject().label = b.dataset.label;
+    renderResult();
   });
-  $("#confirm-label").addEventListener("click", () => UI.go("phrases"));
+  $("#confirm-label").addEventListener("click", () => { state.active = 0; UI.go("phrases"); });
 
   /* =================== PHRASES =================== */
   function phraseItem(text, opts = {}) {
@@ -138,8 +233,10 @@
   }
 
   async function renderPhrases() {
-    const label = state.label || "";
-    $("#object-thumb").src = state.crop ? state.crop.url : "static/img/logo.svg";
+    const o = activeObject();
+    const label = o.label || "";
+    renderTabs("#phrase-tabs");
+    $("#object-thumb").src = o.crop ? o.crop.url : "static/img/logo.svg";
     $("#object-name").textContent = label ? Labels.pretty(label) : "Something else";
     $("#write-save-label").textContent = label ? `Save it for "${Labels.pretty(label)}" next time` : "Save it to My phrases";
     const list = $("#phrase-list");
@@ -153,6 +250,7 @@
     }
   }
   UI.onEnter("phrases", renderPhrases);
+  onTab("#phrase-tabs", renderPhrases);
   $("#object-chip").addEventListener("click", () => UI.go("result", "back"));
 
   // Tap a phrase to open it big; tap the speaker to hear it right away
@@ -162,7 +260,7 @@
       if (say) { state.phrase = say.dataset.say; state.sayFrom = from; UI.go("say"); }
       if (speak) speakWith(speak.dataset.speak, speak);
       if (del) {
-        const label = from === "phrases" ? (state.label || null) : null;
+        const label = from === "phrases" ? (activeObject().label || null) : null;
         try { await Api.customRemove(del.dataset.remove, label); UI.toast("Phrase deleted."); } catch (err) { UI.toast("Could not delete. Try again."); }
         from === "phrases" ? renderPhrases() : renderMyPhrases();
       }
@@ -176,7 +274,7 @@
     const text = $("#write-input").value.trim();
     if (!text) return;
     if ($("#write-save").checked) {
-      try { await Api.customAdd(text, state.label || null); } catch (err) { UI.toast("Could not save, but you can still use it."); }
+      try { await Api.customAdd(text, activeObject().label || null); } catch (err) { UI.toast("Could not save, but you can still use it."); }
     }
     $("#write-input").value = ""; $("#write-use").disabled = true;
     state.phrase = text; state.sayFrom = "phrases";
@@ -197,9 +295,19 @@
     $$("#rate-group button").forEach(b => b.setAttribute("aria-checked", Math.abs(+b.dataset.rate - Speech.settings.rate) < 0.01));
     $("#volume").value = Speech.settings.volume;
     Speech.ready.then(() => {
-      $("#speech-source").textContent = Speech.source() === "server" ? "Voice: SceneSpeak speech module" : "Voice: this device";
+      const voices = Speech.voices();
+      $("#voice-row").hidden = voices.length < 2;
+      $("#voice-group").innerHTML = voices.map(v =>
+        `<button role="radio" data-voice="${UI.esc(v)}" aria-checked="${v === Speech.settings.voice}">${UI.esc(v)}</button>`).join("");
+      $("#speech-source").textContent = Speech.source() === "server" ? "Voice: Gemini text-to-speech" : "Voice: this device";
     });
   }
+  $("#voice-group").addEventListener("click", e => {
+    const b = e.target.closest("[data-voice]"); if (!b) return;
+    Speech.setVoice(b.dataset.voice);
+    renderSpeechControls();
+    speakWith(state.phrase, $("#speak-btn")); // let the user hear the new voice right away
+  });
   $("#rate-group").addEventListener("click", e => {
     const b = e.target.closest("[data-rate]"); if (!b) return;
     Speech.setRate(+b.dataset.rate);
@@ -207,12 +315,14 @@
   });
   $("#volume").addEventListener("input", e => Speech.setVolume(+e.target.value));
   $("#stop-btn").addEventListener("click", () => Speech.stop());
+
   UI.onEnter("say", () => {
     $("#say-text").textContent = state.phrase;
-    const fromMine = state.sayFrom === "myphrases";
-    $("#say-object").textContent = fromMine ? "⭐ My phrase" : `${Labels.icon(state.label)} ${state.label ? Labels.pretty(state.label) : "Something else"}`;
+    const label = activeObject().label;
+    $("#say-object").textContent = state.sayFrom === "myphrases" ? "⭐ My phrase" : `${Labels.icon(label)} ${label ? Labels.pretty(label) : "Something else"}`;
     const card = $("#say-card"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
     renderSpeechControls();
+    Speech.prefetch(state.phrase);
   });
   $("#speak-btn").addEventListener("click", e => speakWith(state.phrase, e.currentTarget));
   $("#say-other").addEventListener("click", () => UI.go(state.sayFrom, "back"));
@@ -249,10 +359,11 @@
     Speech.stop();
     UI.go(from === "say" ? state.sayFrom : (BACK[from] || "home"), "back");
   }));
+  UI.onEnter("result", () => { if (state.objects.length && !$("#scan").classList.contains("on")) renderResult(); });
 
   // A tiny vibration when a choice is tapped (Android)
   document.addEventListener("click", e => {
-    if (e.isTrusted && navigator.vibrate && e.target.closest(".chip, .label-btn, .phrase-main, .phrase-say, .speak-btn")) {
+    if (e.isTrusted && navigator.vibrate && e.target.closest(".chip, .label-btn, .object-tab, .phrase-main, .phrase-say, .speak-btn")) {
       try { navigator.vibrate(8); } catch (err) { /* not supported */ }
     }
   });

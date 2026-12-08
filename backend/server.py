@@ -114,17 +114,25 @@ def remove_custom(body: CustomPhrase):
 
 class SpeakRequest(BaseModel):
     text: str
+    voice: Optional[str] = None
 
 
 @app.get("/api/speech/status")
 def speech_status():
     """server: False means the frontend uses the browser's own voice."""
-    return {"server": speech_adapter.is_connected()}
+    voices, default = speech_adapter.voices()
+    return {"server": speech_adapter.is_connected(), "voices": voices, "default": default}
 
 
 @app.post("/api/speak")
 def speak(body: SpeakRequest):
-    result = speech_adapter.speak(body.text)
+    if len(body.text) > 300:
+        raise HTTPException(status_code=413, detail="The phrase is too long to read aloud.")
+    try:
+        result = speech_adapter.speak(body.text, body.voice)
+    except RuntimeError as error:
+        print(f"[speak] {error}")
+        raise HTTPException(status_code=502, detail="Speech service failed; the device voice is used instead.")
     if result is None:
         raise HTTPException(status_code=501, detail="Server speech is not connected yet.")
     audio, mime_type = result
