@@ -155,3 +155,23 @@ code { font-size: .9em; }
 #volume { width: 100%; height: 40px; accent-color: var(--receiver-600); }
 .speech-source { margin: 0; text-align: center; font-size: 13px; color: var(--ink-400); }
 @media (max-height: 740px) { .say-card { padding: 20px 18px; } .speech-panel { gap: 10px; padding: 14px; } }
+
+/* Titles get focus when a screen opens (for screen readers); no visible outline for that */
+[tabindex="-1"]:focus { outline: none; }
+
+/* ---------- Several circled things: tabs on "What is it?" and "What to say" ---------- */
+.object-tabs { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 2px; min-height: 60px; flex: none; }
+.object-tab {
+  display: flex; align-items: center; gap: 8px; flex: none; min-height: 52px; padding: 6px 12px 6px 6px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px;
+  transition: all var(--t-mid) var(--ease);
+}
+.object-tab img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; background: #F0F2EF; }
+.object-tab .num { width: 22px; height: 22px; border-radius: 50%; background: var(--line); color: var(--ink-600); display: grid; place-items: center; font-size: 12px; }
+.object-tab[aria-selected="true"] { border: 2px solid var(--sender-600); background: var(--sender-100); color: var(--sender-600); }
+.object-tab[aria-selected="true"] .num { background: var(--sender-600); color: #fff; }
+
+/* ---------- Typed place ---------- */
+.place-form { display: flex; gap: 10px; animation: rise var(--t-mid) var(--ease); }
+.place-form .btn.small { min-height: 52px; padding: 0 18px; border-radius: 16px; }
+.chip .x { margin-left: 2px; opacity: .6; font-weight: 700; }

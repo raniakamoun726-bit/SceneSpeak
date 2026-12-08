@@ -29,6 +29,7 @@
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
     <symbol id="i-lasso" viewBox="0 0 24 24"><path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol>
@@ -86,7 +87,13 @@
             <h3 class="group-title">Where are you?</h3>
             <span class="optional">Optional</span>
           </div>
-          <div class="chips scroller" id="contexts"></div>
+          <div class="chips" id="contexts"></div>
+          <form class="place-form" id="place-form" hidden>
+            <label class="sr-only" for="place-input">Where are you?</label>
+            <input class="input" id="place-input" maxlength="40" placeholder="For example: hospital" autocomplete="off">
+            <button class="btn primary small" id="place-ok">OK</button>
+          </form>
+          <p class="hint" id="place-note" hidden></p>
         </div>
 
         <p class="footnote"><svg class="icon sm"><use href="#i-shield"/></svg> Your photo stays on this device. You always choose what to say.</p>
@@ -109,12 +116,12 @@
           <canvas id="lasso" aria-label="Draw a circle around the object with your finger"></canvas>
           <div class="draw-hint" id="draw-hint">
             <svg class="icon"><use href="#i-lasso"/></svg>
-            Draw a circle around what you want to talk about
+            Circle what you want to talk about. You can circle up to 3 things.
           </div>
         </div>
       </div>
       <footer class="bottombar row">
-        <button class="btn secondary" id="redraw"><svg class="icon"><use href="#i-refresh"/></svg> Again</button>
+        <button class="btn secondary" id="undo-area" disabled><svg class="icon"><use href="#i-undo"/></svg> Undo</button>
         <button class="btn primary grow" id="use-area" disabled>Use this area</button>
       </footer>
       <button class="whole-photo" id="whole-photo"><svg class="icon sm"><use href="#i-maximize"/></svg> Use the whole photo</button>
@@ -131,6 +138,7 @@
         <div class="progress" data-step="2"><i></i><i></i><i></i></div>
       </header>
       <div class="scroll pad stack-20">
+        <div class="object-tabs" id="result-tabs" role="tablist" aria-label="Circled things" hidden></div>
         <div class="crop-card">
           <img id="crop-img" alt="The area you circled">
           <div class="scan" id="scan" aria-hidden="true"></div>
@@ -161,6 +169,7 @@
         <div class="progress" data-step="3"><i></i><i></i><i></i></div>
       </header>
       <div class="scroll pad stack-16">
+        <div class="object-tabs" id="phrase-tabs" role="tablist" aria-label="Circled things" hidden></div>
         <button class="object-chip" id="object-chip" aria-label="Change the object">
           <img id="object-thumb" alt="">
           <span class="object-text"><small>About</small><b id="object-name">Laptop</b></span>
