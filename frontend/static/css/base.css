@@ -1,0 +1,123 @@
+/* =========================================================
+   Base: reset, app frame, screen stack, typography helpers
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: #E9ECE6;
+  color: var(--ink-900);
+  font: 400 16px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--role-600); outline-offset: 2px; border-radius: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Stage: on a computer the app sits in a phone-sized frame ---------- */
+.stage {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 24px;
+}
+.app {
+  position: relative;
+  width: 400px;
+  height: min(860px, calc(100vh - 48px));
+  background: var(--bg);
+  border-radius: 40px;
+  box-shadow: 0 30px 80px -20px rgba(23, 33, 46, .35), 0 0 0 10px #fff, 0 0 0 11px var(--line);
+  overflow: hidden;
+  isolation: isolate;
+}
+.demo-note {
+  width: 240px;
+  font-size: 14px;
+  color: var(--ink-600);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.demo-note p { margin: 0; }
+
+/* On a phone (and inside the APK) the app fills the screen */
+@media (max-width: 520px) {
+  body { background: var(--bg); }
+  .stage { padding: 0; display: block; }
+  .app { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .demo-note { display: none; }
+}
+
+/* ---------- Screens: stacked, only one is active ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(28px);
+  transition: opacity var(--t-mid) var(--ease), transform var(--t-slow) var(--ease), visibility 0s linear var(--t-slow);
+  pointer-events: none;
+}
+.screen.active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity var(--t-mid) var(--ease), transform var(--t-slow) var(--ease), visibility 0s;
+}
+/* Going back slides the other way */
+.app[data-dir="back"] .screen:not(.active) { transform: translateX(28px); }
+.app[data-dir="forward"] .screen.was-active { transform: translateX(-28px); }
+.app[data-dir="back"] .screen.enter { transform: translateX(-28px); }
+
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.pad { padding: 8px 20px 24px; }
+
+/* Entrance animation for blocks inside the active screen */
+.screen.active .scroll > * { animation: rise var(--t-slow) var(--ease) both; }
+.screen.active .scroll > *:nth-child(2) { animation-delay: 40ms; }
+.screen.active .scroll > *:nth-child(3) { animation-delay: 80ms; }
+.screen.active .scroll > *:nth-child(4) { animation-delay: 120ms; }
+.screen.active .scroll > *:nth-child(5) { animation-delay: 160ms; }
+.screen.active .scroll > *:nth-child(n+6) { animation-delay: 200ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Layout helpers ---------- */
+.stack-12 { display: grid; gap: 12px; }
+.stack-16 { display: grid; gap: 16px; align-content: start; }
+.stack-20 { display: grid; gap: 20px; align-content: start; }
+.stack-24 { display: grid; gap: 24px; align-content: start; }
+.row-12 { display: flex; gap: 12px; }
+.grow { flex: 1; }
+.center { text-align: center; }
+
+/* ---------- Typography ---------- */
+.display { font: 600 32px/1.2 var(--font-head); letter-spacing: -.5px; margin: 0; text-wrap: balance; }
+.title-24 { font: 600 24px/1.3 var(--font-head); letter-spacing: -.3px; margin: 0; }
+.title-20 { font: 500 20px/1.35 var(--font-head); letter-spacing: -.2px; margin: 0; }
+.lead { font-size: 17px; line-height: 1.55; color: var(--ink-600); margin: 0; }
+.hint { font-size: 14px; color: var(--ink-600); margin: 0; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-600); margin: 0; }
+.optional { font-size: 13px; font-weight: 500; color: var(--ink-400); margin-left: 6px; }
+.footnote { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink-600); margin: 0; }
+
+/* ---------- Icons ---------- */
+.icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon.sm { width: 18px; height: 18px; }
+.icon.xl { width: 56px; height: 56px; stroke-width: 1.6; }

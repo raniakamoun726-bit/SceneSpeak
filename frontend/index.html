@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F6F2">
+  <meta name="description" content="Take a photo, circle what you want to talk about, and say it.">
+  <title>SceneSpeak</title>
+  <link rel="icon" type="image/svg+xml" href="static/img/logo.svg">
+  <link rel="preload" href="static/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="static/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/tokens.css">
+  <link rel="stylesheet" href="static/css/base.css">
+  <link rel="stylesheet" href="static/css/components.css">
+  <link rel="stylesheet" href="static/css/screens.css">
+</head>
+<body>
+
+<!-- Icon sprite. Icons from Lucide (ISC licence, lucide.dev). Use: <svg class="icon"><use href="#i-check"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-speak" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect width="14" height="14" x="5" y="5" rx="2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
+    <symbol id="i-lasso" viewBox="0 0 24 24"><path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  </defs>
+</svg>
+
+<div class="stage">
+  <main class="app" id="app" aria-live="polite">
+
+    <!-- Splash -->
+    <div class="splash" id="splash" aria-hidden="true">
+      <img class="splash-mark" src="static/img/logo.svg" alt="">
+      <p class="splash-name">SceneSpeak</p>
+    </div>
+
+    <!-- ============ 1. HOME ============ -->
+    <section class="screen" data-screen="home" aria-label="Home">
+      <div class="scroll pad">
+        <div class="brand">
+          <img src="static/img/logo.svg" alt="" width="40" height="40">
+          <span>SceneSpeak</span>
+          <button class="icon-btn ghost-btn" id="open-myphrases" aria-label="My phrases"><svg class="icon"><use href="#i-list"/></svg></button>
+        </div>
+
+        <div class="hero" aria-hidden="true">
+          <div class="hero-photo">
+            <span class="hero-obj">💻</span>
+            <svg class="hero-loop" viewBox="0 0 200 140"><path d="M40 72 C 40 30, 100 14, 140 28 C 180 42, 178 96, 138 112 C 98 128, 46 116, 42 80"/></svg>
+            <span class="hero-obj small a">📚</span>
+            <span class="hero-obj small b">☕</span>
+          </div>
+          <p class="hero-bubble">My laptop is not working.</p>
+        </div>
+
+        <h1 class="display">See it. Circle it.<br>Say it.</h1>
+        <p class="lead">Take a photo of what is around you, circle the thing you want to talk about, and choose what to say.</p>
+
+        <div class="stack-12 home-actions">
+          <label class="btn primary block" for="photo-camera">
+            <svg class="icon"><use href="#i-camera"/></svg> Take a photo
+          </label>
+          <input type="file" accept="image/*" capture="environment" id="photo-camera" hidden>
+          <label class="btn secondary block" for="photo-gallery">
+            <svg class="icon"><use href="#i-image"/></svg> Choose a photo
+          </label>
+          <input type="file" accept="image/*" id="photo-gallery" hidden>
+          <button class="btn ghost block" id="try-sample">Try with a sample photo</button>
+        </div>
+
+        <div class="group context-group">
+          <div class="group-head">
+            <h3 class="group-title">Where are you?</h3>
+            <span class="optional">Optional</span>
+          </div>
+          <div class="chips scroller" id="contexts"></div>
+        </div>
+
+        <p class="footnote"><svg class="icon sm"><use href="#i-shield"/></svg> Your photo stays on this device. You always choose what to say.</p>
+      </div>
+    </section>
+
+    <!-- ============ 2. CIRCLE THE OBJECT ============ -->
+    <section class="screen" data-screen="select" aria-label="Circle what you want to talk about">
+      <header class="topbar">
+        <div class="topbar-row">
+          <button class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <h2 class="topbar-title">Circle it</h2>
+          <span class="step">Step 1 of 3</span>
+        </div>
+        <div class="progress" data-step="1"><i></i><i></i><i></i></div>
+      </header>
+      <div class="select-area">
+        <div class="photo-stage" id="photo-stage">
+          <img id="photo" alt="Your photo">
+          <canvas id="lasso" aria-label="Draw a circle around the object with your finger"></canvas>
+          <div class="draw-hint" id="draw-hint">
+            <svg class="icon"><use href="#i-lasso"/></svg>
+            Draw a circle around what you want to talk about
+          </div>
+        </div>
+      </div>
+      <footer class="bottombar row">
+        <button class="btn secondary" id="redraw"><svg class="icon"><use href="#i-refresh"/></svg> Again</button>
+        <button class="btn primary grow" id="use-area" disabled>Use this area</button>
+      </footer>
+      <button class="whole-photo" id="whole-photo"><svg class="icon sm"><use href="#i-maximize"/></svg> Use the whole photo</button>
+    </section>
+
+    <!-- ============ 3. WHAT IS IT? ============ -->
+    <section class="screen" data-screen="result" aria-label="What is it?">
+      <header class="topbar">
+        <div class="topbar-row">
+          <button class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <h2 class="topbar-title">What is it?</h2>
+          <span class="step">Step 2 of 3</span>
+        </div>
+        <div class="progress" data-step="2"><i></i><i></i><i></i></div>
+      </header>
+      <div class="scroll pad stack-20">
+        <div class="crop-card">
+          <img id="crop-img" alt="The area you circled">
+          <div class="scan" id="scan" aria-hidden="true"></div>
+        </div>
+
+        <div class="guess" id="guess">
+          <p class="guess-status" id="guess-status">Looking at your photo…</p>
+        </div>
+
+        <div class="group" id="label-group" hidden>
+          <h3 class="group-title" id="label-title">Choose what it is</h3>
+          <div class="label-grid" id="labels"></div>
+        </div>
+      </div>
+      <footer class="bottombar" id="result-bar" hidden>
+        <button class="btn primary block" id="confirm-label">Yes, show phrases</button>
+      </footer>
+    </section>
+
+    <!-- ============ 4. PHRASES ============ -->
+    <section class="screen" data-screen="phrases" aria-label="What do you want to say?">
+      <header class="topbar">
+        <div class="topbar-row">
+          <button class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <h2 class="topbar-title">What to say</h2>
+          <span class="step">Step 3 of 3</span>
+        </div>
+        <div class="progress" data-step="3"><i></i><i></i><i></i></div>
+      </header>
+      <div class="scroll pad stack-16">
+        <button class="object-chip" id="object-chip" aria-label="Change the object">
+          <img id="object-thumb" alt="">
+          <span class="object-text"><small>About</small><b id="object-name">Laptop</b></span>
+          <span class="object-change"><svg class="icon sm"><use href="#i-edit"/></svg> Change</span>
+        </button>
+
+        <ul class="phrase-list" id="phrase-list"></ul>
+
+        <form class="write-card" id="write-form">
+          <label class="group-title" for="write-input">Or write your own</label>
+          <textarea class="input area" id="write-input" rows="2" maxlength="200" placeholder="Type what you want to say"></textarea>
+          <label class="check-row small"><input type="checkbox" id="write-save" checked> <span id="write-save-label">Save it for next time</span></label>
+          <button class="btn secondary block" id="write-use" disabled>Use this phrase</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ 5. SAY IT ============ -->
+    <section class="screen" data-screen="say" aria-label="Say it">
+      <header class="topbar">
+        <div class="topbar-row">
+          <button class="icon-btn" data-back aria-label="Back to phrases"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <h2 class="topbar-title">Say it</h2>
+        </div>
+      </header>
+      <div class="say-area">
+        <div class="say-card" id="say-card">
+          <span class="say-object" id="say-object">💻 Laptop</span>
+          <p class="say-text" id="say-text">My laptop is not working.</p>
+        </div>
+        <button class="speak-btn" id="speak-btn" aria-label="Read aloud">
+          <span class="speak-ring"></span>
+          <svg class="icon"><use href="#i-speak"/></svg>
+        </button>
+        <p class="hint center" id="speak-hint">Tap to read it aloud, or show the screen to the other person.</p>
+      </div>
+      <footer class="bottombar row">
+        <button class="btn secondary grow" id="say-other">Other phrase</button>
+        <button class="btn primary grow" id="say-new"><svg class="icon"><use href="#i-camera"/></svg> New photo</button>
+      </footer>
+    </section>
+
+    <!-- ============ 6. MY PHRASES ============ -->
+    <section class="screen" data-screen="myphrases" aria-label="My phrases">
+      <header class="topbar">
+        <div class="topbar-row">
+          <button class="icon-btn" data-back aria-label="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+          <h2 class="topbar-title">My phrases</h2>
+        </div>
+      </header>
+      <div class="scroll pad stack-16">
+        <p class="hint">Phrases you can use any time, without taking a photo.</p>
+        <ul class="phrase-list" id="my-list"></ul>
+        <form class="add-row" id="my-form">
+          <label class="sr-only" for="my-input">New phrase</label>
+          <input class="input" id="my-input" maxlength="200" placeholder="Add a phrase I often use">
+          <button class="icon-btn soft" aria-label="Add phrase"><svg class="icon"><use href="#i-plus"/></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+  </main>
+
+  <aside class="demo-note" aria-label="About this prototype">
+    <p class="eyebrow">Prototype</p>
+    <p>Object recognition uses a <b>placeholder</b> until the TensorFlow model is connected. Phrases come from <code>communication/phrases.py</code>.</p>
+  </aside>
+</div>
+
+<!-- Scripts: load order matters (each file uses the ones above it). -->
+<script src="static/js/labels.js"></script>
+<script src="static/js/api.js"></script>
+<script src="static/js/speech.js"></script>
+<script src="static/js/lasso.js"></script>
+<script src="static/js/ui.js"></script>
+<script src="static/js/app.js"></script>
+</body>
+</html>
