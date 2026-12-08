@@ -34,6 +34,7 @@ Completed contributions:
 - Wrote the class list, the steps and the results in `ml/README.md`.
 
 Independent contributions without AI:
+- None for the dataset part. See AI-assisted contributions.
 
 AI-assisted contributions:
 - The dataset comparison, the box counting, the scripts in `ml/` (`class_list.py`, `download_sample.py`, `crop_sample.py`, `count_boxes.py`) and the sample dataset section of `ml/README.md` were made with the help of an AI assistant (Claude).
