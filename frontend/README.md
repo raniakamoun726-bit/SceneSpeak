@@ -13,11 +13,11 @@ Open **http://127.0.0.1:8000**. Without a camera, press **Try with a sample phot
 
 ## User flow
 
-1. **Home**: take a photo or choose one. Optionally pick where you are (Anywhere, classroom, library, cafeteria, home).
+1. **Home**: take a photo or choose one. Optionally pick where you are: General (default), Classroom, Library, Cafeteria or Home.
 2. **Circle it**: draw a circle around the object with a finger or the mouse (or use the whole photo). The area outside is darkened.
-3. **What is it?**: the circled area is cropped and sent to `POST /api/predict`. The model's answer is shown, and the user can always change it. While the model is not connected, the user picks the object from the list.
+3. **What is it?**: the circled area is cropped and sent to `POST /api/predict`. The answer is shown, and the user can always change it. Until the TensorFlow model is ready, the server returns a temporary prediction ("laptop", marked "Temporary prediction").
 4. **What to say**: phrases from `communication/phrases.py` for that object and place. The user's own phrases appear first, marked "Mine". The user can also write a new phrase and save it.
-5. **Say it**: the phrase in large text, with a button to read it aloud.
+5. **Say it**: the phrase in large text, with the speech controls: Play, Stop, Speed (Slow, Normal, Fast) and Volume. Speed and volume are remembered on the device.
 6. **My phrases**: general phrases the user can use any time, without a photo.
 
 The user always chooses the object and the phrase. The app never chooses for them.
@@ -50,7 +50,7 @@ frontend/
 |---|---|---|---|
 | GET | `/api/labels` | | `{ "labels": ["backpack", "book", ...] }` |
 | GET | `/api/contexts` | | `{ "contexts": [...], "default": "general" }` |
-| POST | `/api/predict` | form field `image` (JPEG of the cropped area) | `{ "label": "laptop" \| null, "confidence": 0.91 \| null, "placeholder": bool }` |
+| POST | `/api/predict` | form field `image` (JPEG of the cropped area) | `{ "label": "laptop", "confidence": 0.91 \| null, "placeholder": bool }` (placeholder true = temporary prediction) |
 | POST | `/api/phrases` | `{ "label", "context", "limit" }` | `{ "phrases": [...], "custom": [...] }` |
 | GET | `/api/custom-phrases?label=` | | `{ "phrases": [...] }` (no label = My phrases) |
 | POST | `/api/custom-phrases` | `{ "phrase", "label" }` | `{ "added": bool }` |
@@ -79,12 +79,12 @@ def synthesize(text):
     return audio_bytes, "audio/mpeg"
 ```
 
-`backend/speech_adapter.py` finds it automatically and the Read aloud button plays the server audio. Until then the browser's built-in voice is used.
+`backend/speech_adapter.py` finds it automatically and the speech controls play the server audio (Speed and Volume still work, through the audio player). Until then the browser's built-in voice is used. The controls are in the `speech-panel` block of `index.html`, and all of them go through `static/js/speech.js` (`Speech.speak`, `Speech.stop`, `Speech.settings`). More controls can be added there.
 
 **Phrases (Zeng Xuan).** Already connected through `communication/phrases.py`; no change needed.
 
 ## Not done yet
 
-* The prediction is a placeholder until `ml/predict.py` exists.
+* The prediction is a temporary "laptop" until `ml/predict.py` exists (`TEMPORARY_LABEL` in `backend/model_adapter.py`).
 * Server-side speech is a placeholder until `speech/tts.py` exists.
 * The circled shape is cropped as its bounding box (a rectangle around the shape).

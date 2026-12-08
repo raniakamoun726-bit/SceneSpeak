@@ -7,8 +7,9 @@ interface in INTEGRATION.md is:
     predict_object(cropped_image)  ->  label   or   (label, confidence)
 
 When a file ml/predict.py with that function exists, it is used
-automatically. Until then, predict() returns a placeholder answer and the
-user picks the object from a list, so the rest of the app can be tested.
+automatically. Until then, predict() returns a temporary prediction
+(TEMPORARY_LABEL, "laptop") marked placeholder=True, so the rest of the app
+can be tested. The user can always change the label on screen.
 
 If the team decides on a different input format, change only
 _to_model_input() below.
@@ -22,6 +23,9 @@ try:
     from ml.predict import predict_object  # added by the ML team later
 except ImportError:
     predict_object = None
+
+# Answer used until the TensorFlow model is ready
+TEMPORARY_LABEL = "laptop"
 
 
 def is_connected():
@@ -43,7 +47,7 @@ def _to_model_input(image_bytes):
 def predict(image_bytes):
     """Return {"label": str | None, "confidence": float | None, "placeholder": bool}."""
     if predict_object is None:
-        return {"label": None, "confidence": None, "placeholder": True}
+        return {"label": TEMPORARY_LABEL, "confidence": None, "placeholder": True}
 
     result = predict_object(_to_model_input(image_bytes))
 
