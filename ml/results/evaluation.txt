@@ -1,0 +1,35 @@
+Test accuracy: 180 / 196 = 0.918
+
+Accuracy for every class:
+  backpack      21 / 22 = 0.955
+  book          8 / 8 = 1.0
+  bottle        21 / 24 = 0.875
+  chair         45 / 49 = 0.918
+  coffee cup    16 / 17 = 0.941
+  desk          11 / 13 = 0.846
+  door          11 / 13 = 0.846
+  laptop        20 / 20 = 1.0
+  mobile phone  18 / 20 = 0.9
+  whiteboard    9 / 10 = 0.9
+
+Confusion matrix (row = real, column = predicted):
+              backpa   book bottle  chair coffee   desk   door laptop mobile whiteb
+backpack          21      0      0      0      0      0      0      0      1      0
+book               0      8      0      0      0      0      0      0      0      0
+bottle             0      0     21      2      0      0      1      0      0      0
+chair              2      0      0     45      0      1      0      1      0      0
+coffee cup         0      0      1      0     16      0      0      0      0      0
+desk               0      0      0      1      0     11      0      1      0      0
+door               0      0      0      0      0      0     11      1      0      1
+laptop             0      0      0      0      0      0      0     20      0      0
+mobile phone       0      0      0      0      1      0      0      0     18      1
+whiteboard         0      0      0      0      0      0      1      0      0      9
+
+Most common mistakes (real -> predicted):
+  chair -> backpack: 2
+  bottle -> chair: 2
+  whiteboard -> door: 1
+  mobile phone -> whiteboard: 1
+  mobile phone -> coffee cup: 1
+
+One picture check: 0032a8afd12b251a_1.jpg (163 x 237), real backpack, predicted backpack with confidence 0.835
