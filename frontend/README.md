@@ -29,7 +29,9 @@ main.py                      Starts the server (python main.py)
 backend/
   server.py                  FastAPI app: serves the frontend and the API below
   model_adapter.py           Connects to ml/predict.py -> predict_object() (Diyor, Yassin)
-  speech_adapter.py          Connects to speech/tts.py -> synthesize() (Anis)
+  speech_adapter.py          Connects to speech/tts.py -> synthesize(text, voice)
+speech/
+  tts.py                     Gemini TTS (Lumi, Bodi), audio cache in speech/cache/
 frontend/
   index.html                 All screens, one <section> per screen
   static/css/                tokens (colours, fonts), base, components, screens
@@ -72,20 +74,18 @@ def predict_object(cropped_image):
 
 Nothing else needs to change: `backend/model_adapter.py` finds it automatically and the screen shows the model's answer. If you need a different input (for example a NumPy array of 224 x 224), change only `_to_model_input()` in `model_adapter.py`. Labels must match `ml/class_list.py`.
 
-**Text-to-speech (Anis).** Add `speech/tts.py` with:
+**Text-to-speech.** `speech/tts.py` uses Gemini TTS from Google AI Studio (model `gemini-3.8-flash-tts`, voices **Lumi** and **Bodi**). Setup on the computer that runs the server:
 
-```python
-def synthesize(text):
-    return audio_bytes, "audio/mpeg"
-```
+1. Create a Gemini API key in Google AI Studio.
+2. Make a file `.env` in the project folder with one line: `GEMINI_API_KEY=your-key`. `.env` is in `.gitignore`, so the key never goes to GitHub.
+3. Run `python main.py`. Test with `python -m speech.tts` (writes `test_lumi.wav` and `test_bodi.wav`).
 
-`backend/speech_adapter.py` finds it automatically and the speech controls play the server audio (Speed and Volume still work, through the audio player). Until then the browser's built-in voice is used. The controls are in the `speech-panel` block of `index.html`, and all of them go through `static/js/speech.js` (`Speech.speak`, `Speech.stop`, `Speech.settings`). More controls can be added there.
+The Say it screen then shows a Voice switch (Lumi or Bodi), and Speed and Volume still work. Each phrase is saved in `speech/cache/` the first time it is spoken, so repeats are instant and do not use the free quota; the Say it screen also starts making the audio as soon as it opens. Without a key, or if Gemini cannot be reached, the device's own voice is used. Note: style instructions are not sent, because this model reads them aloud; the voice choice sets the tone.
 
 **Phrases (Zeng Xuan).** Already connected through `communication/phrases.py`; no change needed.
 
 ## Not done yet
 
 * The prediction is a temporary "laptop" until `ml/predict.py` exists (`TEMPORARY_LABEL` in `backend/model_adapter.py`).
-* Server-side speech is a placeholder until `speech/tts.py` exists.
 * Each circled shape is cropped as its bounding box (a rectangle around the shape).
 * Places typed by the user fall back to General phrases until `phrases.py` supports them.

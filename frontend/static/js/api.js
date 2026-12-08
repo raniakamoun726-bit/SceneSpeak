@@ -49,12 +49,12 @@ const Api = (() => {
     customAdd: (phrase, label = null) => request("POST", "api/custom-phrases", { phrase, label }),
     customRemove: (phrase, label = null) => request("POST", "api/custom-phrases/remove", { phrase, label }),
 
-    /* Is server-side text-to-speech connected? -> { server: false } */
+    /* Is server-side text-to-speech connected? -> { server: true, voices: ["Lumi", "Bodi"], default: "Lumi" } */
     speechStatus: () => request("GET", "api/speech/status"),
 
     /* Server-side speech: returns an audio Blob. Only used when speechStatus says server: true. */
-    async speakAudio(text) {
-      const res = await fetch("api/speak", { method: "POST", headers: { ...HEADERS, "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    async speakAudio(text, voice = null) {
+      const res = await fetch("api/speak", { method: "POST", headers: { ...HEADERS, "Content-Type": "application/json" }, body: JSON.stringify({ text, voice }) });
       if (!res.ok) throw new Error("Speech failed");
       return res.blob();
     },
