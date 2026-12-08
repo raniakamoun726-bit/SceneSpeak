@@ -80,3 +80,46 @@ The folder `ml/data/` is in `.gitignore`. Please do not upload photos or model f
 ### Not done yet
 
 No model has been trained. The next step is a small test with a pretrained MobileNetV2 on these crops, to see if the approach works.
+
+## First model: MobileNetV2 (Diyor, 8 Dec 2026)
+
+Transfer learning: MobileNetV2 trained on ImageNet, frozen, with a new last layer for our 10 classes.
+
+### How to run
+
+You need Python 3.10 or newer and TensorFlow (we use Python 3.12.10 and TensorFlow 2.22.0, on CPU). Put the crops in `ml/data/sample_crops/` first (run `crop_sample.py`, or unzip `SceneSpeak_sample_crops_v1.zip` into `ml/data/`).
+
+1. `pip install tensorflow pillow`
+2. Split the crops: `python ml/split_dataset.py`
+3. Train and save the model: `python ml/train_model.py`
+4. Test the model: `python ml/evaluate_model.py`
+
+Step 3 downloads the MobileNetV2 ImageNet weights (about 9 MB) the first time.
+
+### Split
+
+70% train, 15% validation, 15% test, by photo (`image_id`), seed 51. All crops of one photo go to the same part, so the test result is not too optimistic. On the version 1 sample this gives 890 train, 209 validation and 196 test crops. Book has only 5 validation and 8 test crops, because many book crops come from a few shelf photos, so the book result is not very reliable.
+
+### Model
+
+| Part | Choice |
+|---|---|
+| Input | One RGB picture, any size, pixel values 0 to 255 |
+| Inside the model | Resize to 224 x 224, random flip, rotation and zoom (training only), scale pixels to -1 to 1, MobileNetV2 (frozen), dropout 0.2 |
+| Output | Dense layer with 10 units and softmax |
+| Training | Adam, learning rate 0.001, sparse categorical cross-entropy, up to 15 epochs, early stopping on validation loss (patience 3) |
+
+Resizing and scaling are inside the model, so `ml/predict.py` only needs to turn the Pillow picture into an array: `np.expand_dims(np.asarray(picture, dtype="float32"), 0)`.
+
+### Files it makes
+
+| File | On GitHub? | What it is |
+|---|---|---|
+| `ml/model/model.keras` | No (too big, send it to the team directly) | The trained model |
+| `ml/model/class_names.json` | Yes | The 10 labels in the order of the model output, with spaces (`mobile phone`), so they match `communication/phrases.py` |
+| `ml/results/history.csv` | Yes | Loss and accuracy for every epoch |
+| `ml/results/evaluation.txt` | Yes | Test accuracy, accuracy per class, confusion matrix, most common mistakes |
+
+### Results
+
+Not trained yet. Fill in after the first run on the PC.
