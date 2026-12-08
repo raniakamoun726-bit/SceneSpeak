@@ -132,7 +132,10 @@ def speak(body: SpeakRequest):
         result = speech_adapter.speak(body.text, body.voice)
     except RuntimeError as error:
         print(f"[speak] {error}")
-        raise HTTPException(status_code=502, detail="Speech service failed; the device voice is used instead.")
+        message = str(error)
+        if "quota" in message.lower() or "429" in message or "resource_exhausted" in message.lower():
+            raise HTTPException(status_code=429, detail="Gemini speech quota reached. The device voice is used instead.")
+        raise HTTPException(status_code=502, detail="Gemini speech is unavailable. The device voice is used instead.")
     if result is None:
         raise HTTPException(status_code=501, detail="Server speech is not connected yet.")
     audio, mime_type = result
