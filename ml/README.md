@@ -120,6 +120,32 @@ Resizing and scaling are inside the model, so `ml/predict.py` only needs to turn
 | `ml/results/history.csv` | Yes | Loss and accuracy for every epoch |
 | `ml/results/evaluation.txt` | Yes | Test accuracy, accuracy per class, confusion matrix, most common mistakes |
 
-### Results
+### Results (first run, 8 Dec 2026, PC with CPU only)
 
-Not trained yet. Fill in after the first run on the PC.
+- Training stopped after 14 of 15 epochs (early stopping). The best epoch was 11; its weights are kept. One epoch took about 15 seconds, the whole run about 4 minutes.
+- At the best epoch: training accuracy 0.944, validation accuracy 0.943. The two are close, so the model is not overfitting much.
+- **Test accuracy: 180 / 196 = 0.918** (photos the model never saw).
+
+| Label | Correct on test | Accuracy |
+|---|---|---|
+| backpack | 21 / 22 | 0.955 |
+| book | 8 / 8 | 1.0 |
+| bottle | 21 / 24 | 0.875 |
+| chair | 45 / 49 | 0.918 |
+| coffee cup | 16 / 17 | 0.941 |
+| desk | 11 / 13 | 0.846 |
+| door | 11 / 13 | 0.846 |
+| laptop | 20 / 20 | 1.0 |
+| mobile phone | 18 / 20 | 0.9 |
+| whiteboard | 9 / 10 | 0.9 |
+
+Most common mistakes: chair predicted as backpack (2), bottle as chair (2), and single mistakes for whiteboard as door, mobile phone as whiteboard and mobile phone as coffee cup. The desk and laptop pair we were worried about gave only 1 mistake.
+
+One picture check: a 163 x 237 backpack crop, passed at its original size like the app does, was predicted as backpack with confidence 0.835. So resizing inside the model works.
+
+What to keep in mind:
+- The test part is small (196 crops). One mistake changes a class result by 5 to 12 points, and book has only 8 test crops.
+- The test crops come from Open Images boxes. Crops circled by a user in the app may be less tidy, so real accuracy can be lower. Rania's end-to-end test will show this.
+- The approach works. Possible next steps if we need more: more photos per class, or fine-tuning the top layers of MobileNetV2.
+
+Full output: `ml/results/evaluation.txt` and `ml/results/history.csv`.
