@@ -13,6 +13,12 @@ Assigned responsibilities:
 - Project coordination.
 
 Completed contributions:
+- Reviewed the team's GitHub repository and development branches.
+- Reviewed and merged Zeng Xuan's pull request.
+- Verified compatibility between the 10 dataset classes and the phrase module.
+- Implemented and executed functional tests for the phrase suggestion module.
+- Successfully validated phrase suggestions, context handling, label normalization and custom phrase management.
+- Achieved 23/23 passing checks during local testing.
 
 Independent contributions without AI:
 
