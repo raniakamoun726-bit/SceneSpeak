@@ -26,8 +26,10 @@ they are still there after the program is closed. Do NOT commit that file
 to GitHub (add it to .gitignore). Custom phrases do not depend on context:
 they are always shown.
 
-The built-in labels (laptop, chair, whiteboard) are PLACEHOLDERS. Once the
-final class list is ready, add or rename keys in PHRASE_LIBRARY.
+The built-in labels follow the dataset class list, version 1 (10 classes):
+laptop, chair, whiteboard, desk, book, backpack, mobile phone, bottle,
+coffee cup, door. Labels are lowercase with spaces. If the class list
+changes, add, rename or remove keys in PHRASE_LIBRARY.
 """
 
 import json
@@ -115,6 +117,171 @@ PHRASE_LIBRARY = {
         ],
         # No library / cafeteria / home phrases on purpose: the general
         # phrases above are used instead.
+    },
+    "desk": {
+        "general": [
+            "Is this desk free?",
+            "May I put my things on this desk?",
+            "Could you clear some space on the desk, please?",
+            "Could you bring that to my desk, please?",
+            "I need more space to work.",
+        ],
+        "classroom": [
+            "May I sit at this desk?",
+            "Could you move my desk closer to the front, please?",
+        ],
+        "library": [
+            "May I use this desk to study?",
+            "Is this desk reserved?",
+        ],
+        "home": [
+            "Please do not move the things on my desk.",
+            "Could you tidy my desk, please?",
+        ],
+    },
+    "book": {
+        "general": [
+            "May I borrow this book, please?",
+            "Could you read this page to me, please?",
+            "Could you find this page for me, please?",
+            "Please pass me that book.",
+            "What is this book about?",
+        ],
+        "classroom": [
+            "Which page are we on?",
+            "Could you show me the page number, please?",
+        ],
+        "library": [
+            "Is this book available to borrow?",
+            "How long can I keep this book?",
+            "Where do I return this book?",
+        ],
+        "home": [
+            "Could you read this book to me?",
+            "Please put the book back on the shelf.",
+        ],
+    },
+    "backpack": {
+        "general": [
+            "That is my backpack.",
+            "Could you pass me my backpack, please?",
+            "Could you help me with my backpack, please?",
+            "I need something from my backpack.",
+            "Could you look after my backpack for a moment?",
+        ],
+        "classroom": [
+            "May I put my backpack here?",
+            "Could you help me find my bag?",
+        ],
+        "library": [
+            "Is there a locker for my backpack?",
+            "May I bring my backpack in?",
+        ],
+        "cafeteria": [
+            "Could you watch my backpack while I order?",
+            "May I put my backpack on this chair?",
+        ],
+        "home": [
+            "Could you pack my backpack, please?",
+            "Please put my backpack by the door.",
+        ],
+    },
+    "mobile phone": {
+        "general": [
+            "May I use my phone, please?",
+            "Could you pass me my phone, please?",
+            "Can you call someone for me, please?",
+            "My phone is not working.",
+            "May I borrow a phone charger, please?",
+        ],
+        "classroom": [
+            "May I use my phone to type my answer?",
+            "May I take a photo of the board?",
+        ],
+        "library": [
+            "Could you tell me the Wi-Fi password, please?",
+            "May I take a quick call outside?",
+        ],
+        "cafeteria": [
+            "May I show you my order on my phone?",
+            "Could you scan this code for me, please?",
+        ],
+        "home": [
+            "Could you help me call my family?",
+            "Please charge my phone for me.",
+        ],
+    },
+    "bottle": {
+        "general": [
+            "May I have some water, please?",
+            "Could you open this bottle for me, please?",
+            "Could you pass me that bottle, please?",
+            "I am thirsty.",
+            "Could you refill my bottle, please?",
+        ],
+        "classroom": [
+            "May I go and refill my bottle?",
+        ],
+        "library": [
+            "May I drink water here?",
+        ],
+        "cafeteria": [
+            "Could I have a bottle of water, please?",
+            "Where can I refill my bottle?",
+        ],
+        "home": [
+            "Please put my bottle in the fridge.",
+        ],
+    },
+    "coffee cup": {
+        "general": [
+            "May I have a hot drink, please?",
+            "Could you refill my cup, please?",
+            "Could you pass me my cup, please?",
+            "Be careful, it is hot.",
+            "Could you hold my cup for a moment, please?",
+        ],
+        "classroom": [
+            "May I bring my drink into the room?",
+        ],
+        "library": [
+            "Are drinks allowed in here?",
+        ],
+        "cafeteria": [
+            "Could I have a coffee, please?",
+            "No sugar, please.",
+            "How much is a coffee?",
+        ],
+        "home": [
+            "Could you make me a coffee, please?",
+            "My cup is empty.",
+        ],
+    },
+    "door": {
+        "general": [
+            "Could you open the door for me, please?",
+            "Could you close the door, please?",
+            "I would like to go out.",
+            "Please hold the door.",
+            "Is this the way out?",
+        ],
+        "classroom": [
+            "May I go out, please?",
+            "Could you leave the door open, please?",
+            "Is this the right room?",
+        ],
+        "library": [
+            "Where is the exit?",
+            "Please close the door quietly.",
+        ],
+        "cafeteria": [
+            "Where is the entrance?",
+        ],
+        "home": [
+            "Someone is at the door.",
+            "Please lock the door.",
+            "Please leave the door open.",
+        ],
     },
 }
 
