@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- SceneSpeak mark: a speech bubble with a hand-drawn circle inside,
+       the way the user circles an object in their photo. -->
+  <defs>
+    <linearGradient id="ssBlue" x1="120" y1="120" x2="900" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5A95EE"/><stop offset="1" stop-color="#2454B0"/>
+    </linearGradient>
+    <linearGradient id="ssGreen" x1="560" y1="560" x2="900" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4CBB98"/><stop offset="1" stop-color="#1F735C"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ssBlue)" d="M262 120 H762 C840 120 904 184 904 262 V614 C904 692 840 756 762 756 H468 L300 900 V756 H262 C184 756 120 692 120 614 V262 C120 184 184 120 262 120 Z"/>
+  <path d="M352 438 C 352 318, 474 250, 572 270 C 676 291, 712 384, 682 470 C 650 562, 548 600, 452 576 C 380 558, 336 496, 360 430" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-dasharray="1 0"/>
+  <circle cx="512" cy="428" r="54" fill="#FFFFFF"/>
+  <circle cx="790" cy="790" r="120" fill="url(#ssGreen)"/>
+  <path d="M752 740 V840 M790 712 V868 M828 752 V828" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+</svg>
