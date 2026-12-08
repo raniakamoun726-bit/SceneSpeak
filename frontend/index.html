@@ -191,10 +191,29 @@
           <span class="say-object" id="say-object">💻 Laptop</span>
           <p class="say-text" id="say-text">My laptop is not working.</p>
         </div>
-        <button class="speak-btn" id="speak-btn" aria-label="Read aloud">
-          <span class="speak-ring"></span>
-          <svg class="icon"><use href="#i-speak"/></svg>
-        </button>
+        <!-- Speech controls (text-to-speech: Anis). All controls call Speech in static/js/speech.js. -->
+        <div class="speech-panel" id="speech-panel" role="group" aria-label="Speech controls">
+          <div class="speech-main">
+            <button class="speak-btn" id="speak-btn" aria-label="Read aloud">
+              <span class="speak-ring"></span>
+              <svg class="icon"><use href="#i-speak"/></svg>
+            </button>
+            <button class="icon-btn stop-btn" id="stop-btn" aria-label="Stop reading" disabled><svg class="icon"><use href="#i-stop"/></svg></button>
+          </div>
+          <div class="speech-row">
+            <span class="speech-label" id="rate-label">Speed</span>
+            <div class="segmented small-seg" role="radiogroup" aria-labelledby="rate-label" id="rate-group">
+              <button role="radio" data-rate="0.75" aria-checked="false">Slow</button>
+              <button role="radio" data-rate="0.92" aria-checked="true">Normal</button>
+              <button role="radio" data-rate="1.1" aria-checked="false">Fast</button>
+            </div>
+          </div>
+          <div class="speech-row">
+            <label class="speech-label" for="volume">Volume</label>
+            <input type="range" id="volume" min="0.2" max="1" step="0.1" value="1">
+          </div>
+          <p class="speech-source" id="speech-source">Voice: this device</p>
+        </div>
         <p class="hint center" id="speak-hint">Tap to read it aloud, or show the screen to the other person.</p>
       </div>
       <footer class="bottombar row">

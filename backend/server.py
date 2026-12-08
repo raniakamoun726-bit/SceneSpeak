@@ -63,7 +63,8 @@ async def predict(image: UploadFile = File(...)):
         return model_adapter.predict(data)
     except Exception as error:  # keep the app usable even if the model fails
         print(f"[predict] model error: {error}")
-        return {"label": None, "confidence": None, "placeholder": True, "error": "The model could not read this image."}
+        return {"label": model_adapter.TEMPORARY_LABEL, "confidence": None, "placeholder": True,
+                "error": "The model could not read this image."}
 
 
 # ---------------------------------------------------------------------------

@@ -30,7 +30,7 @@
     } catch (e) { /* server not reachable: "general" only */ }
     $("#contexts").innerHTML = contexts.map(c => `
       <button type="button" class="chip" data-ctx="${UI.esc(c)}" aria-pressed="${c === state.context}">
-        <span class="emoji">${Labels.contextIcon(c)}</span>${c === "general" ? "Anywhere" : UI.esc(Labels.pretty(c))}
+        <span class="emoji">${Labels.contextIcon(c)}</span>${UI.esc(Labels.pretty(c))}
       </button>`).join("");
   }
   $("#contexts").addEventListener("click", e => {
@@ -97,16 +97,19 @@
     catch (e) { failed = true; await wait; await loadLabels(); }
     $("#scan").classList.remove("on");
 
-    if (result && result.label && !result.placeholder) {
+    if (result && result.label) {
       state.label = result.label;
-      const conf = result.confidence != null ? `<span class="pill blue">${Math.round(result.confidence * 100)}% sure</span>` : "";
+      // placeholder = temporary answer from the server until the TensorFlow model is ready
+      const conf = result.placeholder
+        ? `<span class="pill amber">Temporary prediction</span>`
+        : (result.confidence != null ? `<span class="pill blue">${Math.round(result.confidence * 100)}% sure</span>` : "");
       $("#guess").innerHTML = `<p class="guess-status">This looks like</p>
         <p class="guess-label">${Labels.icon(result.label)} ${UI.esc(Labels.pretty(result.label))}</p>
         <div class="guess-meta">${conf}</div>`;
       $("#label-title").textContent = "Not right? Choose what it is";
     } else {
       $("#guess").innerHTML = `<p class="guess-status">${failed ? "Could not reach the app server." : "What did you circle?"}</p>
-        <div class="guess-meta"><span class="pill amber">${failed ? "Offline" : "Recognition model not connected yet"}</span></div>`;
+        <div class="guess-meta"><span class="pill amber">${failed ? "Offline" : "No prediction"}</span></div>`;
       $("#label-title").textContent = "Choose what it is";
     }
     renderLabelGrid(state.label);
@@ -182,16 +185,34 @@
 
   /* =================== SAY IT =================== */
   function speakWith(text, button) {
+    const stopBtn = $("#stop-btn");
     Speech.speak(text, {
-      onStart: () => button.classList.add("speaking"),
-      onEnd: () => button.classList.remove("speaking"),
+      onStart: () => { button.classList.add("speaking"); stopBtn.disabled = false; },
+      onEnd: () => { button.classList.remove("speaking"); stopBtn.disabled = true; },
     }).catch(err => UI.toast(err.message));
   }
+
+  // Speech controls: speed and volume are remembered on this device
+  function renderSpeechControls() {
+    $$("#rate-group button").forEach(b => b.setAttribute("aria-checked", Math.abs(+b.dataset.rate - Speech.settings.rate) < 0.01));
+    $("#volume").value = Speech.settings.volume;
+    Speech.ready.then(() => {
+      $("#speech-source").textContent = Speech.source() === "server" ? "Voice: SceneSpeak speech module" : "Voice: this device";
+    });
+  }
+  $("#rate-group").addEventListener("click", e => {
+    const b = e.target.closest("[data-rate]"); if (!b) return;
+    Speech.setRate(+b.dataset.rate);
+    renderSpeechControls();
+  });
+  $("#volume").addEventListener("input", e => Speech.setVolume(+e.target.value));
+  $("#stop-btn").addEventListener("click", () => Speech.stop());
   UI.onEnter("say", () => {
     $("#say-text").textContent = state.phrase;
     const fromMine = state.sayFrom === "myphrases";
     $("#say-object").textContent = fromMine ? "⭐ My phrase" : `${Labels.icon(state.label)} ${state.label ? Labels.pretty(state.label) : "Something else"}`;
     const card = $("#say-card"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+    renderSpeechControls();
   });
   $("#speak-btn").addEventListener("click", e => speakWith(state.phrase, e.currentTarget));
   $("#say-other").addEventListener("click", () => UI.go(state.sayFrom, "back"));
