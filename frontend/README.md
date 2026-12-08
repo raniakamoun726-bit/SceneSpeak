@@ -13,10 +13,10 @@ Open **http://127.0.0.1:8000**. Without a camera, press **Try with a sample phot
 
 ## User flow
 
-1. **Home**: take a photo or choose one. Optionally pick where you are: General (default), Classroom, Library, Cafeteria or Home.
-2. **Circle it**: draw a circle around the object with a finger or the mouse (or use the whole photo). The area outside is darkened.
-3. **What is it?**: the circled area is cropped and sent to `POST /api/predict`. The answer is shown, and the user can always change it. Until the TensorFlow model is ready, the server returns a temporary prediction ("laptop", marked "Temporary prediction").
-4. **What to say**: phrases from `communication/phrases.py` for that object and place. The user's own phrases appear first, marked "Mine". The user can also write a new phrase and save it.
+1. **Home**: take a photo or choose one. Optionally pick where you are: General (default), Classroom, Library, Cafeteria or Home, or press **Somewhere else** and type a place (for example "hospital"). Typed places are remembered on the device (last 3). `phrases.py` has no phrases for typed places yet, so they use the General list and the screen says so.
+2. **Circle it**: draw a circle around the object with a finger or the mouse. The user can circle **up to 3 things** (numbered 1, 2, 3); **Undo** removes the last circle, and **Use the whole photo** selects everything. The area outside is darkened.
+3. **What is it?**: each circled area is cropped and sent to `POST /api/predict` (one request per area). With several things, number tabs switch between them. The answer is shown, and the user can always change it. Until the TensorFlow model is ready, the server returns a temporary prediction ("laptop", marked "Temporary prediction").
+4. **What to say**: phrases from `communication/phrases.py` for that object and place. With several things, the same tabs switch between their phrases. The user's own phrases appear first, marked "Mine". The user can also write a new phrase and save it.
 5. **Say it**: the phrase in large text, with the speech controls: Play, Stop, Speed (Slow, Normal, Fast) and Volume. Speed and volume are remembered on the device.
 6. **My phrases**: general phrases the user can use any time, without a photo.
 
@@ -87,4 +87,5 @@ def synthesize(text):
 
 * The prediction is a temporary "laptop" until `ml/predict.py` exists (`TEMPORARY_LABEL` in `backend/model_adapter.py`).
 * Server-side speech is a placeholder until `speech/tts.py` exists.
-* The circled shape is cropped as its bounding box (a rectangle around the shape).
+* Each circled shape is cropped as its bounding box (a rectangle around the shape).
+* Places typed by the user fall back to General phrases until `phrases.py` supports them.
