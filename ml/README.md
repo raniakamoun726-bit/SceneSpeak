@@ -22,3 +22,61 @@ The final object labels must be communicated to Zeng Xuan and the coordinator.
 ## Documentation
 
 All external resources, AI-assisted code and independent personal contributions must be clearly identified.
+
+## Sample dataset, version 1 (Diyor, 7 Dec 2026)
+
+This is a small test sample. It is here to prove that the approach works before we commit to it. It is not the final training set.
+
+### Class list
+
+Dataset: Open Images V7, training split. The label on the right is the one the model should return. It matches the keys in `communication/phrases.py` (lowercase, with spaces).
+
+| Open Images class | Label in our app | Usable boxes in the whole training split | Photos in the sample | Crops in the sample |
+|---|---|---|---|---|
+| Laptop | laptop | 7,503 | 100 | 133 |
+| Chair | chair | 63,708 | 100 | 249 |
+| Whiteboard | whiteboard | 971 | 100 | 108 |
+| Desk | desk | 10,755 | 100 | 107 |
+| Book | book | 8,013 | 100 | 95 |
+| Backpack | backpack | 936 | 100 | 157 |
+| Mobile phone | mobile phone | 4,826 | 100 | 104 |
+| Bottle | bottle | 16,478 | 100 | 149 |
+| Coffee cup | coffee cup | 4,240 | 100 | 108 |
+| Door | door | 12,957 | 100 | 85 |
+
+Total: 1,000 downloads (957 different photos, about 273 MB) and 1,295 crops (about 50 MB).
+
+"Usable" means: the box is around one real object (not a group, not a drawing, not a photo taken from inside the object) and the box is at least 10% of the photo wide and tall.
+
+Classes we checked and left out for now because Open Images has too few usable boxes: pencil case (130), calculator (191), printer (248), light switch (88). Reserve classes with enough boxes if we want 12: pen (1,110), headphones (1,138), computer keyboard (3,434), food (30,957).
+
+### How to get the same sample
+
+You need Python 3.10 or newer.
+
+1. Install FiftyOne: `pip install fiftyone`
+2. Download the sample: `python ml/download_sample.py`
+3. Cut out the objects: `python ml/crop_sample.py`
+
+Step 2 downloads about 3.1 GB in total. Most of it is two index files from Open Images (0.6 GB and 2.26 GB). The photos are only about 273 MB. Everything goes to the folder `fiftyone` in your home folder. The seed is fixed, so everyone gets the same photos.
+
+Step 3 writes the crops to `ml/data/sample_crops/`, one folder per label, plus `crops.csv` with one line per crop. Keras can read this folder layout directly with `image_dataset_from_directory`.
+
+To see the box counts for all 45 classes we looked at, run `python ml/count_boxes.py` after step 2. It takes a few minutes.
+
+The folder `ml/data/` is in `.gitignore`. Please do not upload photos or model files to GitHub.
+
+### What the check showed
+
+- The crops are big enough. Only 2 of 1,295 crops are under 64 pixels on the short side. The middle crop size is between about 170 and 780 pixels wide, depending on the class.
+- Looking at the crops by eye, the object is clear in almost all of them. The boxes are suitable for cropping and classification.
+- Many objects are partly hidden or cut by the photo edge (for example 80% of chair crops and 88% of backpack crops are marked as partly hidden). This is realistic, because the user will also circle objects that are partly hidden.
+- Desk crops often contain a laptop, a monitor or a keyboard. The model may mix up desk and laptop. We should watch this pair in the first test.
+- Book and bottle lose many boxes, because most of their boxes are groups (a shelf of books) or very small.
+- Door photos are mostly outside doors of houses, not classroom doors.
+- 39 photos are in the sample of more than one class. When we split into training and test data, we should split by `image_id` (a column in `crops.csv`), so the same photo is not in both parts.
+- FiftyOne reuses photos it already downloaded. So the sample is not fully random, and the order of the classes in `class_list.py` changes which photos you get.
+
+### Not done yet
+
+No model has been trained. The next step is a small test with a pretrained MobileNetV2 on these crops, to see if the approach works.
