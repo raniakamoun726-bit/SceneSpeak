@@ -149,3 +149,16 @@ What to keep in mind:
 - The approach works. Possible next steps if we need more: more photos per class, or fine-tuning the top layers of MobileNetV2.
 
 Full output: `ml/results/evaluation.txt` and `ml/results/history.csv`.
+
+### Testing on our own photos
+
+`ml/test_own_photos.py` tests the model on photos we take with our phones, to see how it works on real pictures and not only on Open Images crops.
+
+1. Put the photos in `ml/data/my_photos/<label>/`, one folder per label, with `_` instead of a space. For example `ml/data/my_photos/laptop/` and `ml/data/my_photos/mobile_phone/`. You do not need all 10 labels.
+2. Use JPG or PNG. HEIC photos (the iPhone default) are skipped, so set the camera to "Most Compatible" or send the photos as JPG.
+3. Frame the object closely, so it fills most of the photo. The model was trained on crops like that.
+4. Run `python ml/test_own_photos.py` from the project folder.
+
+The script fixes the phone rotation (EXIF), passes every photo at full size like the app does, prints the real label, the predicted label and the confidence for every photo, and prints the accuracy. The results are saved to `ml/results/own_photos.csv`. The photos stay in `ml/data/`, which is not uploaded to GitHub.
+
+Results will be added here after Diyor takes his photos.
