@@ -1,0 +1,31 @@
+file,real,predicted,confidence,correct
+backpack/backpack_1.jpg,backpack,backpack,0.943,True
+backpack/backpack_2.jpg,backpack,backpack,0.985,True
+backpack/backpack_3.jpg,backpack,backpack,0.995,True
+book/book_1.jpg,book,door,0.555,False
+book/book_2.jpg,book,book,0.557,True
+book/book_3.jpg,book,book,0.656,True
+bottle/bottle_1.jpg,bottle,bottle,0.624,True
+bottle/bottle_2.jpg,bottle,bottle,0.997,True
+bottle/bottle_3.jpg,bottle,bottle,0.977,True
+chair/chair_1.jpg,chair,chair,0.807,True
+chair/chair_2.jpg,chair,chair,0.529,True
+chair/chair_3.jpg,chair,chair,0.867,True
+coffee_cup/coffee_cup_1.jpg,coffee cup,coffee cup,0.993,True
+coffee_cup/coffee_cup_2.jpg,coffee cup,coffee cup,0.998,True
+coffee_cup/coffee_cup_3.jpg,coffee cup,coffee cup,0.998,True
+desk/desk_1.jpg,desk,whiteboard,0.503,False
+desk/desk_2.jpg,desk,chair,0.523,False
+desk/desk_3.jpg,desk,desk,0.957,True
+door/door_1.jpg,door,door,0.952,True
+door/door_2.jpg,door,door,0.985,True
+door/door_3.jpg,door,door,0.851,True
+laptop/laptop_1.jpg,laptop,laptop,0.884,True
+laptop/laptop_2.jpg,laptop,laptop,0.973,True
+laptop/laptop_3.jpg,laptop,laptop,0.979,True
+mobile_phone/mobile_phone_1.jpg,mobile phone,mobile phone,0.992,True
+mobile_phone/mobile_phone_2.jpg,mobile phone,mobile phone,0.85,True
+mobile_phone/mobile_phone_3.jpg,mobile phone,mobile phone,0.929,True
+whiteboard/whiteboard_1.jpg,whiteboard,whiteboard,0.984,True
+whiteboard/whiteboard_2.jpg,whiteboard,whiteboard,0.983,True
+whiteboard/whiteboard_3.jpg,whiteboard,whiteboard,0.654,True
