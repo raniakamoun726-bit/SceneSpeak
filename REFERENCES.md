@@ -21,6 +21,10 @@ Resources may include:
 | Open Images box annotation files | https://storage.googleapis.com/openimages/v6/oidv6-train-annotations-bbox.csv | Diyor | Counting how many usable boxes each candidate class has before choosing the classes. | None. The file is only read and counted. |
 | TensorFlow tutorial: Transfer learning and fine-tuning | https://www.tensorflow.org/tutorials/images/transfer_learning | Diyor | The idea for `ml/train_model.py`: frozen MobileNetV2 base, new softmax layer, data augmentation layers. | Our own 10 classes and split. Resizing and pixel scaling are put inside the model. No fine-tuning step yet. |
 | Keras MobileNetV2 (ImageNet weights) | https://keras.io/api/applications/mobilenet/ | Diyor | Pretrained base of the object classifier. | Used frozen, without its top layer. |
+| TensorFlow | https://www.tensorflow.org/ | Rania | Loading the trained model and performing object predictions. | Used with the team's trained MobileNetV2 model. |
+| NumPy | https://numpy.org/ | Rania | Converting images into arrays and finding the highest prediction score. | Applied to cropped object images. |
+| Pillow | https://python-pillow.org/ | Rania | Opening test images and converting them to RGB. | Used in prediction testing. |
+| Python | https://www.python.org/ | Rania | Python 3.12.10 development environment. | Used for implementation and testing. |
 
 ## Requirements
 
