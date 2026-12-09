@@ -1,3 +1,5 @@
+# AI-assisted: written with the help of an AI assistant (Claude). See CONTRIBUTIONS.md.
+#
 # Cuts the object boxes out of the downloaded sample photos.
 #
 # In the app the user circles an object and we classify the cropped picture.

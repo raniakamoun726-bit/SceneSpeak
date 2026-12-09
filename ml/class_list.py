@@ -1,3 +1,5 @@
+# AI-assisted: written with the help of an AI assistant (Claude). See CONTRIBUTIONS.md.
+#
 # First class list for SceneSpeak (version 1).
 #
 # Left side:  the class name used by the Open Images dataset.

@@ -1,3 +1,5 @@
+# AI-assisted: written with the help of an AI assistant (Claude). See CONTRIBUTIONS.md.
+#
 # Trains the object classifier with transfer learning (MobileNetV2).
 #
 # Run split_dataset.py first, then from the project folder:
@@ -111,7 +113,9 @@ def main():
     model.save(os.path.join(MODEL_FOLDER, "model.keras"))
 
     # Folder names use "_" (mobile_phone). The phrase module uses spaces.
-    labels = [name.replace("_", " ") for name in class_names]
+    labels = []
+    for name in class_names:
+        labels.append(name.replace("_", " "))
     with open(os.path.join(MODEL_FOLDER, "class_names.json"), "w",
               encoding="utf-8") as f:
         json.dump(labels, f, indent=2)

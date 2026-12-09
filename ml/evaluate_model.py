@@ -1,3 +1,5 @@
+# AI-assisted: written with the help of an AI assistant (Claude). See CONTRIBUTIONS.md.
+#
 # Tests the trained model on the test part (photos it never saw in training).
 #
 # Run train_model.py first, then from the project folder:
@@ -40,8 +42,8 @@ def make_report(labels, real, predicted):
     """Return the report as a list of text lines."""
     n = len(labels)
     matrix = np.zeros((n, n), dtype=int)
-    for r, p in zip(real, predicted):
-        matrix[r][p] += 1
+    for i in range(len(real)):
+        matrix[real[i]][predicted[i]] += 1
 
     lines = []
     correct = int(np.trace(matrix))
@@ -58,11 +60,15 @@ def make_report(labels, real, predicted):
     lines.append("")
 
     lines.append("Confusion matrix (row = real, column = predicted):")
-    short = [label[:6] for label in labels]
-    lines.append(" " * 14 + " ".join(s.rjust(6) for s in short))
+    header = " " * 14
+    for label in labels:
+        header += label[:6].rjust(7)
+    lines.append(header)
     for i in range(n):
-        lines.append(labels[i].ljust(14)
-                     + " ".join(str(v).rjust(6) for v in matrix[i]))
+        row = labels[i].ljust(14)
+        for j in range(n):
+            row += str(matrix[i][j]).rjust(7)
+        lines.append(row)
     lines.append("")
 
     lines.append("Most common mistakes (real -> predicted):")
@@ -104,7 +110,9 @@ def main():
         label_mode="int",
         shuffle=False,
     )
-    folder_labels = [name.replace("_", " ") for name in test_data.class_names]
+    folder_labels = []
+    for name in test_data.class_names:
+        folder_labels.append(name.replace("_", " "))
     if folder_labels != labels:
         raise ValueError("test folders do not match class_names.json")
 
