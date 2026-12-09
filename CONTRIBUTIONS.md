@@ -101,6 +101,7 @@ AI-assisted contributions:
 - The dataset comparison, the box counting, the scripts in `ml/` (`class_list.py`, `download_sample.py`, `crop_sample.py`, `count_boxes.py`) and the sample dataset section of `ml/README.md` were made with the help of an AI assistant (Claude).
 - The training scripts in `ml/` (`split_dataset.py`, `train_model.py`, `evaluate_model.py`) and the first model section of `ml/README.md` were made with the help of an AI assistant (Claude).
 - `ml/test_own_photos.py` (testing the model on our own phone photos), the quick test on photos from Wikimedia Commons and its part of `ml/README.md` were made with the help of an AI assistant (Claude).
+- Created `ml/plot_history.py` with the help of ChatGPT to visualize training and validation accuracy and highlight the best validation epoch.
 
 ## Yassin — Machine Learning
 
