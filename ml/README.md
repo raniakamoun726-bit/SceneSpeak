@@ -80,3 +80,72 @@ The folder `ml/data/` is in `.gitignore`. Please do not upload photos or model f
 ### Not done yet
 
 No model has been trained. The next step is a small test with a pretrained MobileNetV2 on these crops, to see if the approach works.
+
+## First model: MobileNetV2 (Diyor, 8 Dec 2026)
+
+Transfer learning: MobileNetV2 trained on ImageNet, frozen, with a new last layer for our 10 classes.
+
+### How to run
+
+You need Python 3.10 or newer and TensorFlow (we use Python 3.12.10 and TensorFlow 2.22.0, on CPU). Put the crops in `ml/data/sample_crops/` first (run `crop_sample.py`, or unzip `SceneSpeak_sample_crops_v1.zip` into `ml/data/`).
+
+1. `pip install tensorflow pillow`
+2. Split the crops: `python ml/split_dataset.py`
+3. Train and save the model: `python ml/train_model.py`
+4. Test the model: `python ml/evaluate_model.py`
+
+Step 3 downloads the MobileNetV2 ImageNet weights (about 9 MB) the first time.
+
+### Split
+
+70% train, 15% validation, 15% test, by photo (`image_id`), seed 51. All crops of one photo go to the same part, so the test result is not too optimistic. On the version 1 sample this gives 890 train, 209 validation and 196 test crops. Book has only 5 validation and 8 test crops, because many book crops come from a few shelf photos, so the book result is not very reliable.
+
+### Model
+
+| Part | Choice |
+|---|---|
+| Input | One RGB picture, any size, pixel values 0 to 255 |
+| Inside the model | Resize to 224 x 224, random flip, rotation and zoom (training only), scale pixels to -1 to 1, MobileNetV2 (frozen), dropout 0.2 |
+| Output | Dense layer with 10 units and softmax |
+| Training | Adam, learning rate 0.001, sparse categorical cross-entropy, up to 15 epochs, early stopping on validation loss (patience 3) |
+
+Resizing and scaling are inside the model, so `ml/predict.py` only needs to turn the Pillow picture into an array: `np.expand_dims(np.asarray(picture, dtype="float32"), 0)`.
+
+### Files it makes
+
+| File | On GitHub? | What it is |
+|---|---|---|
+| `ml/model/model.keras` | No (too big, send it to the team directly) | The trained model |
+| `ml/model/class_names.json` | Yes | The 10 labels in the order of the model output, with spaces (`mobile phone`), so they match `communication/phrases.py` |
+| `ml/results/history.csv` | Yes | Loss and accuracy for every epoch |
+| `ml/results/evaluation.txt` | Yes | Test accuracy, accuracy per class, confusion matrix, most common mistakes |
+
+### Results (first run, 8 Dec 2026, PC with CPU only)
+
+- Training stopped after 14 of 15 epochs (early stopping). The best epoch was 11; its weights are kept. One epoch took about 15 seconds, the whole run about 4 minutes.
+- At the best epoch: training accuracy 0.944, validation accuracy 0.943. The two are close, so the model is not overfitting much.
+- **Test accuracy: 180 / 196 = 0.918** (photos the model never saw).
+
+| Label | Correct on test | Accuracy |
+|---|---|---|
+| backpack | 21 / 22 | 0.955 |
+| book | 8 / 8 | 1.0 |
+| bottle | 21 / 24 | 0.875 |
+| chair | 45 / 49 | 0.918 |
+| coffee cup | 16 / 17 | 0.941 |
+| desk | 11 / 13 | 0.846 |
+| door | 11 / 13 | 0.846 |
+| laptop | 20 / 20 | 1.0 |
+| mobile phone | 18 / 20 | 0.9 |
+| whiteboard | 9 / 10 | 0.9 |
+
+Most common mistakes: chair predicted as backpack (2), bottle as chair (2), and single mistakes for whiteboard as door, mobile phone as whiteboard and mobile phone as coffee cup. The desk and laptop pair we were worried about gave only 1 mistake.
+
+One picture check: a 163 x 237 backpack crop, passed at its original size like the app does, was predicted as backpack with confidence 0.835. So resizing inside the model works.
+
+What to keep in mind:
+- The test part is small (196 crops). One mistake changes a class result by 5 to 12 points, and book has only 8 test crops.
+- The test crops come from Open Images boxes. Crops circled by a user in the app may be less tidy, so real accuracy can be lower. Rania's end-to-end test will show this.
+- The approach works. Possible next steps if we need more: more photos per class, or fine-tuning the top layers of MobileNetV2.
+
+Full output: `ml/results/evaluation.txt` and `ml/results/history.csv`.

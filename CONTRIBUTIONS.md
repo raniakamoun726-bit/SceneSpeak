@@ -44,6 +44,7 @@ Independent contributions without AI:
 
 AI-assisted contributions:
 - The dataset comparison, the box counting, the scripts in `ml/` (`class_list.py`, `download_sample.py`, `crop_sample.py`, `count_boxes.py`) and the sample dataset section of `ml/README.md` were made with the help of an AI assistant (Claude).
+- The training scripts in `ml/` (`split_dataset.py`, `train_model.py`, `evaluate_model.py`) and the first model section of `ml/README.md` were made with the help of an AI assistant (Claude).
 
 Yassin — Machine Learning
 
