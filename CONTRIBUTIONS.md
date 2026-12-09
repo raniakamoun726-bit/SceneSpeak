@@ -1,8 +1,8 @@
- SceneSpeak — Individual Contributions
+ SceneSpeak - Individual Contributions
 
 Each team member must document their actual contributions throughout the project.
 
- Rania — Project Coordinator
+ Rania - Project Coordinator
 
 Assigned responsibilities:
 - Main application.
@@ -24,7 +24,7 @@ Independent contributions without AI:
 
 AI-assisted contributions:
 
-Diyor — Dataset and Machine Learning
+Diyor - Dataset and Machine Learning
 
 Assigned responsibilities:
 - Dataset research.
@@ -48,7 +48,7 @@ AI-assisted contributions:
 - `ml/test_own_photos.py` (testing the model on our own phone photos), the quick test on photos from Wikimedia Commons and its part of `ml/README.md` were made with the help of an AI assistant (Claude).
 - Created `ml/plot_history.py` with the help of ChatGPT to visualize training and validation accuracy and highlight the best validation epoch.
 
-Yassin — Machine Learning
+Yassin - Machine Learning
 
 Assigned responsibilities:
 - TensorFlow model development.
@@ -62,7 +62,7 @@ Independent contributions without AI:
 
 AI-assisted contributions:
 
-Sodiq — Frontend and Backend
+Sodiq - Frontend and Backend
 
 Assigned responsibilities:
 - HTML, CSS and JavaScript development.
@@ -77,7 +77,7 @@ Independent contributions without AI:
 
 AI-assisted contributions:
 
-Zeng Xuan — Phrase Suggestion System
+Zeng Xuan - Phrase Suggestion System
 
 Assigned responsibilities:
 - Object-based phrase suggestions.
@@ -92,7 +92,7 @@ Independent contributions without AI:
 
 AI-assisted contributions:
 
-Anis — Speech and Accessibility
+Anis - Speech and Accessibility
 
 Assigned responsibilities:
 - Text-to-speech functionality.
