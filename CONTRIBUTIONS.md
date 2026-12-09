@@ -2,23 +2,32 @@
 
 Each team member must document their actual contributions throughout the project.
 
- Rania — Project Coordinator
+## Rania — Project Coordinator
 
-Assigned responsibilities:
-- Main application.
-- Module integration.
-- Repository management.
-- Error handling.
-- Integration and end-to-end testing.
+### Assigned responsibilities:
 - Project coordination.
+- Repository management.
+- Object prediction module.
+- Module integration.
+- Integration and end-to-end testing.
+- Error handling and documentation.
 
-Completed contributions:
-- Reviewed the team's GitHub repository and development branches.
-- Reviewed and merged Zeng Xuan's pull request.
-- Verified compatibility between the 10 dataset classes and the phrase module.
-- Implemented and executed functional tests for the phrase suggestion module.
-- Successfully validated phrase suggestions, context handling, label normalization and custom phrase management.
-- Achieved 23/23 passing checks during local testing.
+### Completed contributions:
+- Coordinated task distribution and communication between team members.
+- Reviewed GitHub branches and pull requests.
+- Verified compatibility between the object classes and phrase module.
+- Completed 23 successful phrase module testing checks.
+- Implemented `ml/predict.py` to load the trained model and return predictions.
+- Integrated the TensorFlow model with the frontend and backend.
+- Created `tests/test_prediction.py`.
+- Compared original and cropped image predictions.
+- Tested multiple object recognition.
+- Tested context-based phrase suggestions and manual label correction.
+- Tested custom phrase creation, persistence and deletion.
+- Tested unknown location handling.
+- Completed 8 successful edge-case tests.
+- Updated `requirements.txt`.
+- Collected testing evidence and documented integration results.
 
 Independent contributions without AI:
 
