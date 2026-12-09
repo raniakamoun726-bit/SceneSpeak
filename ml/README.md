@@ -152,35 +152,43 @@ Full output: `ml/results/evaluation.txt` and `ml/results/history.csv`.
 
 ### Testing on our own photos
 
-`ml/test_own_photos.py` tests the model on photos we take with our phones, to see how it works on real pictures and not only on Open Images crops.
+`ml/test_own_photos.py` checks the model on photos taken with a phone.
 
-1. Put the photos in `ml/data/my_photos/<label>/`, one folder per label, with `_` instead of a space. For example `ml/data/my_photos/laptop/` and `ml/data/my_photos/mobile_phone/`. You do not need all 10 labels.
-2. Use JPG or PNG. HEIC photos (the iPhone default) are skipped, so set the camera to "Most Compatible" or send the photos as JPG.
-3. Frame the object closely, so it fills most of the photo. The model was trained on crops like that.
+1. Put the photos in `ml/data/my_photos/<label>/`. Use `_` instead of a space in the folder name, for example `laptop` or `mobile_phone`. Not all 10 labels are needed.
+2. Only JPG and PNG are read. HEIC (the iPhone default) is skipped.
+3. The object should fill most of the photo, like the training crops.
 4. Run `python ml/test_own_photos.py` from the project folder.
 
-The script fixes the phone rotation (EXIF), passes every photo at full size like the app does, prints the real label, the predicted label and the confidence for every photo, and prints the accuracy. The results are saved to `ml/results/own_photos.csv`. The photos stay in `ml/data/`, which is not uploaded to GitHub.
+The script turns each photo the right way up (EXIF), gives it to the model at full size, and prints the real label, the predicted label and the confidence. At the end it prints the accuracy and saves `ml/results/own_photos.csv`. The photos are not uploaded to GitHub.
 
-The script can also test another folder with the same layout: `python ml/test_own_photos.py ml/data/web_photos`. The CSV is named after the folder (`own_photos.csv` for `my_photos`, `web_photos.csv` for `web_photos`).
+Another folder can be tested too: `python ml/test_own_photos.py ml/data/web_photos`. The CSV then gets the folder name (`web_photos.csv`).
 
-Results on our own photos will be added here after Diyor takes his photos.
+Results on our own photos will be added after Diyor takes his photos.
 
 ### Quick test on photos from Wikimedia Commons (9 Dec 2026)
 
-Before taking our own photos, we tested the model on 30 photos from Wikimedia Commons (3 per class, preview size, about 800 px wide, free licences, one clear object per photo). The photos are in `ml/data/web_photos/` and not on GitHub. The file name, the Commons page and the licence of every photo are in `ml/results/web_photos_sources.txt`.
+We tested the model on 30 photos from Wikimedia Commons: 3 per class, about 800 px wide, free licences. The photos are not on GitHub. Their sources and licences are in `ml/results/web_photos_sources.txt`.
 
-**Accuracy: 27 / 30 = 0.9.** The first try was 25 / 30 = 0.833; then 4 weak photos were replaced (3 antique desks and 1 wide classroom shot), see below. All other classes 3 / 3, book 2 / 3, desk 1 / 3.
+**Result: 27 / 30 = 0.9.** The first try gave 25 / 30 = 0.833. After that we replaced 4 bad test photos: 3 antique desks and 1 classroom photo where the whiteboard was small.
+
+| Class | Correct |
+|---|---|
+| backpack, bottle, chair, coffee cup, door, laptop, mobile phone, whiteboard | 3 / 3 each |
+| book | 2 / 3 |
+| desk | 1 / 3 |
+
+Wrong predictions:
 
 | Photo | Real | Predicted | Confidence |
 |---|---|---|---|
-| book_1 (decorated old book cover, tall and narrow) | book | door | 0.555 |
-| desk_1 (doctor working at a desk with a computer) | desk | whiteboard | 0.503 |
-| desk_2 (standing desk with a monitor and a stool) | desk | chair | 0.523 |
+| book_1 (old decorated book cover) | book | door | 0.555 |
+| desk_1 (doctor at a desk with a computer) | desk | whiteboard | 0.503 |
+| desk_2 (standing desk with a monitor) | desk | chair | 0.523 |
 
-What we learned:
-- Desk is the weakest class. In a first try with 3 antique writing desks, all 3 were wrong (2 as chair, 1 as door), so we changed them to modern desks. With modern desks it is 1 / 3, and the two wrong ones have low confidence (about 0.5).
-- Book is unsure even when it is right (0.557 and 0.656).
-- In the first try, a wide classroom photo with the whiteboard small in the back was predicted as desk (0.915). With a photo where the whiteboard fills the picture it was right. So the object should fill most of the picture, like the crops in training.
-- Only 3 photos per class, so one photo changes a class result by 33 points. This is a quick check, not a real test.
+Notes:
+- Desk is the weakest class. The 3 antique desks in the first try were all wrong (2 as chair, 1 as door). With modern desks 1 of 3 was right, and the 2 wrong ones had low confidence (about 0.5).
+- Book was right twice, but with low confidence (0.557 and 0.656).
+- The small whiteboard in the classroom photo was predicted as desk (0.915). A photo where the whiteboard fills the picture was right. So the object should fill most of the photo.
+- 3 photos per class is very few. One photo changes a class result by 33 points.
 
-Full output: `ml/results/web_photos.csv`.
+All results: `ml/results/web_photos.csv`.
