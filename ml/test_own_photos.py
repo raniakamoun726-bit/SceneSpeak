@@ -7,9 +7,13 @@
 # Run train_model.py first, then from the project folder:
 #     python ml/test_own_photos.py
 #
+# You can also give another folder with the same layout, for example:
+#     python ml/test_own_photos.py ml/data/web_photos
+#
 # For every photo it prints the real label, the predicted label and the
 # confidence. At the end it prints the accuracy and saves all results to
-# ml/results/own_photos.csv.
+# ml/results/<folder name>.csv. For the default folder my_photos the file
+# is ml/results/own_photos.csv, for web_photos it is ml/results/web_photos.csv.
 #
 # Each photo is passed at its full size, the same way the app does it.
 # Resizing to 224 x 224 happens inside the model.
@@ -17,13 +21,14 @@
 import csv
 import json
 import os
+import sys
 
 import numpy as np
 import tensorflow as tf
 from PIL import Image, ImageOps
 
 ML_FOLDER = os.path.dirname(os.path.abspath(__file__))
-PHOTOS_FOLDER = os.path.join(ML_FOLDER, "data", "my_photos")
+DEFAULT_FOLDER = os.path.join(ML_FOLDER, "data", "my_photos")
 MODEL_FOLDER = os.path.join(ML_FOLDER, "model")
 RESULTS_FOLDER = os.path.join(ML_FOLDER, "results")
 PHOTO_ENDINGS = (".jpg", ".jpeg", ".png")
@@ -47,19 +52,33 @@ def predict_photo(model, picture):
     return best, float(scores[best])
 
 
+def csv_name(photos_folder):
+    """Return the CSV file name for a photo folder."""
+    name = os.path.basename(os.path.normpath(photos_folder))
+    if name == "my_photos":
+        return "own_photos.csv"
+    return name + ".csv"
+
+
 def main():
+    # The photo folder can be given on the command line. Default: my_photos.
+    if len(sys.argv) > 1:
+        photos_folder = os.path.abspath(sys.argv[1])
+    else:
+        photos_folder = DEFAULT_FOLDER
+
     model = tf.keras.models.load_model(os.path.join(MODEL_FOLDER, "model.keras"))
     with open(os.path.join(MODEL_FOLDER, "class_names.json"), encoding="utf-8") as f:
         labels = json.load(f)
 
-    if not os.path.isdir(PHOTOS_FOLDER):
-        print("Folder not found:", PHOTOS_FOLDER)
+    if not os.path.isdir(photos_folder):
+        print("Folder not found:", photos_folder)
         print("Make it and put your photos in one folder per label.")
         return
 
     rows = []
-    for folder in sorted(os.listdir(PHOTOS_FOLDER)):
-        folder_path = os.path.join(PHOTOS_FOLDER, folder)
+    for folder in sorted(os.listdir(photos_folder)):
+        folder_path = os.path.join(photos_folder, folder)
         if not os.path.isdir(folder_path):
             continue
         real = folder.replace("_", " ")
@@ -82,7 +101,7 @@ def main():
                   "| OK" if correct else "| WRONG")
 
     if len(rows) == 0:
-        print("No photos found in", PHOTOS_FOLDER)
+        print("No photos found in", photos_folder)
         return
 
     right = sum(1 for row in rows if row[4])
@@ -91,7 +110,7 @@ def main():
           + str(round(right / len(rows), 3)))
 
     os.makedirs(RESULTS_FOLDER, exist_ok=True)
-    csv_path = os.path.join(RESULTS_FOLDER, "own_photos.csv")
+    csv_path = os.path.join(RESULTS_FOLDER, csv_name(photos_folder))
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["file", "real", "predicted", "confidence", "correct"])

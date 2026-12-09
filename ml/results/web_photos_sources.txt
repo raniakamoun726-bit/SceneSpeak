@@ -1,0 +1,33 @@
+Photos from Wikimedia Commons (preview size, about 800 px wide), for testing the model.
+file | Commons page | licence
+
+backpack/backpack_1.jpg | https://commons.wikimedia.org/wiki/File:Rucksack_Schweizer_Armee_1960er_b.jpg | CC BY-SA 3.0
+backpack/backpack_2.jpg | https://commons.wikimedia.org/wiki/File:Rucksack_Schweizer_Armee_1960er_a.jpg | CC BY-SA 3.0 at
+backpack/backpack_3.jpg | https://commons.wikimedia.org/wiki/File:School_bag_backpack.jpg | CC BY-SA 3.0
+book/book_1.jpg | https://commons.wikimedia.org/wiki/File:Iranian_-_Qur%27an_-_Walters_W567_-_Closed_Top_View_A.jpg | Public domain
+book/book_2.jpg | https://commons.wikimedia.org/wiki/File:Max_Dessoir_-_Buch_der_Erinnerung,_Umschlagseite,_Hardcover,_Stuttgart_1947,_Copyright_1946_by_Ferdinand_Enke.JPG | Public domain
+book/book_3.jpg | https://commons.wikimedia.org/wiki/File:Fred_Verity_catalogue_hardcover_front_(1).jpg | Public domain
+bottle/bottle_1.jpg | https://commons.wikimedia.org/wiki/File:Water_bottle_(13779).jpg | CC BY-SA 4.0
+bottle/bottle_2.jpg | https://commons.wikimedia.org/wiki/File:Bottle_of_Water.jpg | CC0
+bottle/bottle_3.jpg | https://commons.wikimedia.org/wiki/File:Plastic_Water_Bottle.jpg | CC BY-SA 4.0
+chair/chair_1.jpg | https://commons.wikimedia.org/wiki/File:Library_Chair_dakota_jackson.jpg | CC BY-SA 3.0
+chair/chair_2.jpg | https://commons.wikimedia.org/wiki/File:ErgoFlip_Active_Ergonomic_Chair_eye_view.jpg | CC BY-SA 4.0
+chair/chair_3.jpg | https://commons.wikimedia.org/wiki/File:Morris-Chair-Ironwood.jpg | Public domain
+coffee_cup/coffee_cup_1.jpg | https://commons.wikimedia.org/wiki/File:Coffee_Cup_and_Saucer_MET_DP258771.jpg | CC0
+coffee_cup/coffee_cup_2.jpg | https://commons.wikimedia.org/wiki/File:Cup_and_saucer_20230102_074906.jpg | CC BY-SA 4.0
+coffee_cup/coffee_cup_3.jpg | https://commons.wikimedia.org/wiki/File:Coffee_cup_surrounded_by_coffee_beans.jpg | CC0
+desk/desk_1.jpg | https://commons.wikimedia.org/wiki/File:Doctor_working_at_a_desk_in_a_medical_office_setting_with_a_computer_and_stationery.jpg | CC BY 2.0
+desk/desk_2.jpg | https://commons.wikimedia.org/wiki/File:Standing_desk.jpg | CC0
+desk/desk_3.jpg | https://commons.wikimedia.org/wiki/File:Desk_workspace_featuring_coffee_cup,_laptop,_and_plant_with_artwork_in_background_during_a_sunny_day.jpg | CC BY 2.0
+door/door_1.jpg | https://commons.wikimedia.org/wiki/File:Calle_Esmeraldas,_Quito_interior_wooden_door_with_glass,_pic.1.2.jpg | CC BY-SA 4.0
+door/door_2.jpg | https://commons.wikimedia.org/wiki/File:Charlecote_Park_Service_Courtyard_interior_wooden_door_Warwickshire_England.jpg | CC BY-SA 4.0
+door/door_3.jpg | https://commons.wikimedia.org/wiki/File:Interior_door_19-10-12_056.jpg | CC BY-SA 4.0
+laptop/laptop_1.jpg | https://commons.wikimedia.org/wiki/File:IBM_Thinkpad_R51.jpg | CC BY-SA 4.0
+laptop/laptop_2.jpg | https://commons.wikimedia.org/wiki/File:Laptop,_Small_notebook,_Netbook,_Rostov-on-Don,_Russia.jpg | CC BY 4.0
+laptop/laptop_3.jpg | https://commons.wikimedia.org/wiki/File:Lenovo_G500s_laptop-2903.jpg | CC BY-SA 4.0
+mobile_phone/mobile_phone_1.jpg | https://commons.wikimedia.org/wiki/File:Smartphone_Use.jpg | CC0
+mobile_phone/mobile_phone_2.jpg | https://commons.wikimedia.org/wiki/File:Blackview_A60_Smartphone_Android_mobile_phone_and_folio_case.jpg | CC BY-SA 4.0
+mobile_phone/mobile_phone_3.jpg | https://commons.wikimedia.org/wiki/File:Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg | CC BY-SA 4.0
+whiteboard/whiteboard_1.jpg | https://commons.wikimedia.org/wiki/File:Whiteboard_in_classroom_in_Viator_High_School_2008.jpg | CC BY-SA 4.0
+whiteboard/whiteboard_2.jpg | https://commons.wikimedia.org/wiki/File:Cake_recipe_on_whiteboard_at_the_culinary_class_in_Baozhong_Junior_High_School_20130315.jpg | CC BY 2.0
+whiteboard/whiteboard_3.jpg | https://commons.wikimedia.org/wiki/File:Blank_whiteboard.JPG | CC BY-SA 3.0

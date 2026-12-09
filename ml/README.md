@@ -161,4 +161,26 @@ Full output: `ml/results/evaluation.txt` and `ml/results/history.csv`.
 
 The script fixes the phone rotation (EXIF), passes every photo at full size like the app does, prints the real label, the predicted label and the confidence for every photo, and prints the accuracy. The results are saved to `ml/results/own_photos.csv`. The photos stay in `ml/data/`, which is not uploaded to GitHub.
 
-Results will be added here after Diyor takes his photos.
+The script can also test another folder with the same layout: `python ml/test_own_photos.py ml/data/web_photos`. The CSV is named after the folder (`own_photos.csv` for `my_photos`, `web_photos.csv` for `web_photos`).
+
+Results on our own photos will be added here after Diyor takes his photos.
+
+### Quick test on photos from Wikimedia Commons (9 Dec 2026)
+
+Before taking our own photos, we tested the model on 30 photos from Wikimedia Commons (3 per class, preview size, about 800 px wide, free licences, one clear object per photo). The photos are in `ml/data/web_photos/` and not on GitHub. The file name, the Commons page and the licence of every photo are in `ml/results/web_photos_sources.txt`.
+
+**Accuracy: 27 / 30 = 0.9.** All other classes 3 / 3, book 2 / 3, desk 1 / 3.
+
+| Photo | Real | Predicted | Confidence |
+|---|---|---|---|
+| book_1 (decorated old book cover, tall and narrow) | book | door | 0.555 |
+| desk_1 (doctor working at a desk with a computer) | desk | whiteboard | 0.503 |
+| desk_2 (standing desk with a monitor and a stool) | desk | chair | 0.523 |
+
+What we learned:
+- Desk is the weakest class. In a first try with 3 antique writing desks, all 3 were wrong (2 as chair, 1 as door), so we changed them to modern desks. With modern desks it is 1 / 3, and the two wrong ones have low confidence (about 0.5).
+- Book is unsure even when it is right (0.557 and 0.656).
+- In the first try, a wide classroom photo with the whiteboard small in the back was predicted as desk (0.915). With a photo where the whiteboard fills the picture it was right. So the object should fill most of the picture, like the crops in training.
+- Only 3 photos per class, so one photo changes a class result by 33 points. This is a quick check, not a real test.
+
+Full output: `ml/results/web_photos.csv`.
