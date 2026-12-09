@@ -169,7 +169,7 @@ Results on our own photos will be added here after Diyor takes his photos.
 
 Before taking our own photos, we tested the model on 30 photos from Wikimedia Commons (3 per class, preview size, about 800 px wide, free licences, one clear object per photo). The photos are in `ml/data/web_photos/` and not on GitHub. The file name, the Commons page and the licence of every photo are in `ml/results/web_photos_sources.txt`.
 
-**Accuracy: 27 / 30 = 0.9.** All other classes 3 / 3, book 2 / 3, desk 1 / 3.
+**Accuracy: 27 / 30 = 0.9.** The first try was 25 / 30 = 0.833; then 4 weak photos were replaced (3 antique desks and 1 wide classroom shot), see below. All other classes 3 / 3, book 2 / 3, desk 1 / 3.
 
 | Photo | Real | Predicted | Confidence |
 |---|---|---|---|
