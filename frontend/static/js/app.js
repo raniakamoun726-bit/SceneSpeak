@@ -292,6 +292,8 @@
 
   // Speech controls: speed and volume are remembered on this device
   function renderSpeechControls() {
+    // The voice picker is only useful for server voices. Speed and volume
+    // remain available with either Gemini audio or the browser voice.
     $$("#rate-group button").forEach(b => b.setAttribute("aria-checked", Math.abs(+b.dataset.rate - Speech.settings.rate) < 0.01));
     $("#volume").value = Speech.settings.volume;
     Speech.ready.then(() => {

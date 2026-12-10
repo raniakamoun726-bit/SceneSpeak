@@ -126,6 +126,8 @@ def speech_status():
 
 @app.post("/api/speak")
 def speak(body: SpeakRequest):
+    # Keep the phrase limit aligned with the speech module, then translate
+    # provider failures into HTTP errors the frontend can use for fallback.
     if len(body.text) > 300:
         raise HTTPException(status_code=413, detail="The phrase is too long to read aloud.")
     try:
@@ -139,6 +141,8 @@ def speak(body: SpeakRequest):
     if result is None:
         raise HTTPException(status_code=501, detail="Server speech is not connected yet.")
     audio, mime_type = result
+    # FastAPI Response sends the WAV bytes directly instead of JSON encoding.
+    # https://fastapi.tiangolo.com/advanced/custom-response/
     return Response(content=audio, media_type=mime_type)
 
 

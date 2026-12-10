@@ -22,6 +22,7 @@ def repair_file(file):
 
 
 def main():
+    """Check every cached WAV and report how many nested headers were fixed."""
     cache_folder = Path(__file__).resolve().parent / "cache"
     fixed = 0
     for file in cache_folder.glob("*.wav"):
