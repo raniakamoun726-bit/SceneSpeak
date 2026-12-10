@@ -53,7 +53,11 @@ def is_ready():
 
 
 def _to_wav(audio, rate=24000):
-    """Return a clean mono, 16-bit PCM WAV from PCM samples or an input WAV."""
+    """Wrap PCM samples as WAV, or validate and normalize an existing WAV.
+
+    Gemini audio is base64-decoded before it reaches this helper. This keeps
+    the API response in one predictable mono, 16-bit PCM WAV format.
+    """
     if isinstance(audio, bytearray):
         audio = bytes(audio)
     if not isinstance(audio, bytes) or not audio:
@@ -87,6 +91,7 @@ def _to_wav(audio, rate=24000):
 
 
 def _cache_path(text, voice):
+    """Give each phrase and voice a stable cache file for the selected model."""
     digest = hashlib.sha1(f"{MODEL}|{voice}|{text}".encode("utf-8")).hexdigest()
     return CACHE_DIR / f"{digest}.wav"
 
@@ -128,6 +133,11 @@ def _extract_audio(data):
 
 
 def _request_body(text, voice):
+    """Build the Gemini Interactions request for audio in the selected voice.
+
+    Request fields follow Google's speech generation API:
+    https://ai.google.dev/gemini-api/docs/speech-generation
+    """
     return {
         "model": MODEL,
         "input": [{"type": "user_input", "content": [{"type": "text", "text": text}]}],
@@ -162,7 +172,12 @@ def _friendly_http_error(error):
 
 
 def synthesize(text, voice=None):
-    """Return (valid WAV bytes, 'audio/wav'); raise RuntimeError on failure."""
+    """Return (valid WAV bytes, 'audio/wav'); raise RuntimeError on failure.
+
+    Inputs are checked before work starts. A cache hit avoids an API call;
+    a miss requests audio, validates it, then atomically stores the WAV so a
+    partial cache file is not left behind if writing is interrupted.
+    """
     text = " ".join(str(text).split())
     if not text:
         raise RuntimeError("Nothing to say.")
@@ -195,6 +210,8 @@ def synthesize(text, voice=None):
             with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
                 response_data = json.loads(response.read())
         except urllib.error.HTTPError as error:
+            # Convert provider errors into short messages the API can map to
+            # quota or general-unavailable responses for the browser fallback.
             raise RuntimeError(_friendly_http_error(error)) from None
         except (urllib.error.URLError, TimeoutError) as error:
             raise RuntimeError(f"Could not reach Gemini TTS: {error}") from None

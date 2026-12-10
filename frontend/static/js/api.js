@@ -55,6 +55,8 @@ const Api = (() => {
 
     /* Server-side speech: returns an audio Blob. Only used when speechStatus says server: true. */
     async speakAudio(text, voice = null) {
+      // Prefetch and Play can overlap; share the in-flight request for the
+      // same phrase and voice, then remove it so later retries can run.
       const key = JSON.stringify([text, voice]);
       if (speechRequests.has(key)) return speechRequests.get(key);
       const request = (async () => {

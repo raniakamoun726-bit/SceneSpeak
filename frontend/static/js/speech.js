@@ -36,6 +36,8 @@ const Speech = (() => {
   }
 
   function useDeviceFallback(error) {
+    // A status failure or failed Gemini request switches the source for this
+    // session; the message distinguishes quota limits from other outages.
     fallbackMessage = /quota|429|resource_exhausted/i.test(error.message)
       ? "Gemini quota reached; using this device's voice."
       : "Gemini speech unavailable; using this device's voice.";
@@ -44,6 +46,8 @@ const Speech = (() => {
   }
 
   function stop() {
+    // Invalidate pending requests as well as stopping current playback, so a
+    // late audio response cannot start after the user presses Stop/new phrase.
     generation++;
     if (audio) { audio.pause(); audio.onended && audio.onended(); audio = null; }
     if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
@@ -51,6 +55,8 @@ const Speech = (() => {
   }
 
   async function speak(text, handlers = {}) {
+    // Play cancels the previous phrase first, then prefers server audio and
+    // falls back to the browser voice if that request is unavailable.
     const { onStart = () => {}, onEnd = () => {} } = handlers;
     stop();
     if (!text) return;
@@ -84,6 +90,10 @@ const Speech = (() => {
     }
 
     if (thisGeneration !== generation) return;
+    // Browser fallback uses the device's installed voice through the Web
+    // Speech API. Rate and volume settings are applied to the utterance here.
+    // https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis
+    // https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance
     if (!("speechSynthesis" in window)) { onEnd(); throw new Error("Reading aloud is not available on this device."); }
     const u = new SpeechSynthesisUtterance(text);
     u.rate = settings.rate;
@@ -95,6 +105,8 @@ const Speech = (() => {
 
   /* Ask the server to make the audio now, so play starts at once later */
   async function prefetch(text) {
+    // This starts generation while the Say screen is open; Api shares the
+    // same in-flight request if Play is pressed before prefetch finishes.
     await ready;
     if (useServer && text) Api.speakAudio(text, settings.voice).catch(useDeviceFallback);
   }
