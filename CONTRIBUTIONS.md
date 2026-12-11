@@ -93,20 +93,25 @@ AI-assisted contributions:
 - Persistent phrase storage.
 - Phrase module testing.
 
-### Completed contributions:
+### Completed Contributions
 
-- Designed and implemented the phrase module (phrases.py) with a simple function interface for the UI and integration.
-- Implemented suggest_phrases(label, context, limit), which returns phrases for a recognised object. Order: the user's own phrases for that object, then context-specific phrases, then general phrases, then generic phrases. It never returns an empty list.
-- Created built-in phrases for all 10 dataset classes: laptop, chair, whiteboard, desk, book, backpack, mobile phone, bottle, coffee cup and door.
-- Changed the default context to "general" and added optional contexts (classroom, library, cafeteria, home). If a context has no phrases for an object, the object's general phrases are used. Users are never required to select a context.
-- Implemented label normalisation so different spellings (for example "Mobile_Phone", "mobile-phone") match the same object.
-- Implemented custom phrase management (add_custom_phrase, remove_custom_phrase, get_custom_phrases). Users can save general phrases without selecting an object, or phrases linked to a specific object.
-- Implemented persistent storage in custom_phrases.json, with validation (empty, too long and duplicate phrases) and safe handling of missing or damaged files.
-- Added get_supported_labels() and get_supported_contexts() to check the phrase library against the class list and to support a context menu in the UI.
+- Designed and implemented the phrase module (`phrases.py`) with a simple function interface for UI integration.
+- Implemented `suggest_phrases(label, context, limit)` to generate phrases for recognised objects. It prioritises user-defined phrases, followed by context-specific phrases, object-specific general phrases, and generic phrases.
+- Created built-in phrases for all 10 dataset classes: laptop, chair, whiteboard, desk, book, backpack, mobile phone, bottle, coffee cup, and door.
+- Set `"general"` as the default context and added optional contexts: classroom, library, cafeteria, and home. When an object has no phrases for a specific context, its general phrases are used. Users are not required to select a context.
+- Implemented label normalisation to ensure different naming formats (e.g. `"Mobile_Phone"` and `"mobile-phone"`) are recognised as the same object.
+- Implemented custom phrase management through `add_custom_phrase`, `remove_custom_phrase`, and `get_custom_phrases`. Users can save general phrases or phrases associated with specific objects.
+- Implemented persistent storage using `custom_phrases.json`, including input validation, duplicate checking, and handling of missing or corrupted files.
+- Added `get_supported_labels()` and `get_supported_contexts()` to retrieve supported object labels and available contexts for UI integration.
 
-Independent contributions without AI:
+### Independent Contributions without AI
 
-AI-assisted contributions:
+- Independently implemented `normalize_label`, `get_supported_labels`, `get_supported_contexts`, `_resolve_context`, and `_clean_phrase`.
+
+### AI-assisted Contributions
+
+- Implemented `get_custom_phrases`, `add_custom_phrase`, `remove_custom_phrase`, and `suggest_phrases` with guidance from an AI assistant (Claude).
+- Implemented `_load_store` and `_save_store`, including JSON file handling and error handling, with the help of an AI assistant (Claude).
 
 ## Anis — Speech and Accessibility
 
