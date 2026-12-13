@@ -1,3 +1,5 @@
+# AI-assisted: written with the help of an AI assistant (Claude). See CONTRIBUTIONS.md.
+#
 # Splits the sample crops into train, validation and test folders.
 #
 # Some photos have more than one object (two chairs, or a laptop and a desk).
@@ -44,7 +46,11 @@ def read_crops():
 
 def split_photos(crops):
     """Give every photo one part: "train", "val" or "test"."""
-    photo_ids = sorted(set(image_id for folder, file, image_id in crops))
+    photo_ids = []
+    for folder, file, image_id in crops:
+        if image_id not in photo_ids:
+            photo_ids.append(image_id)
+    photo_ids.sort()
     random.seed(SEED)
     random.shuffle(photo_ids)
 
@@ -83,8 +89,13 @@ def main():
     for folder in sorted(counts["train"]):
         print(folder, counts["train"].get(folder, 0), counts["val"].get(folder, 0),
               counts["test"].get(folder, 0), sep=", ")
-    print("total", sum(counts["train"].values()), sum(counts["val"].values()),
-          sum(counts["test"].values()), sep=", ")
+    totals = []
+    for part in ["train", "val", "test"]:
+        total = 0
+        for folder in counts[part]:
+            total += counts[part][folder]
+        totals.append(total)
+    print("total", totals[0], totals[1], totals[2], sep=", ")
     print("Saved to", SPLIT_FOLDER)
 
 
