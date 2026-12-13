@@ -4,34 +4,80 @@ Each team member must document their actual contributions throughout the project
 
 ## Rania — Project Coordinator
 
-### Assigned responsibilities:
-- Project coordination.
+### Assigned Responsibilities
+
+- Project coordination and task distribution.
 - Repository management.
 - Object prediction module.
 - Module integration.
+- Error handling and input validation.
 - Integration and end-to-end testing.
-- Error handling and documentation.
+- Testing documentation.
 
-### Completed contributions:
+### Completed Contributions
+
+**Project coordination and integration**
+
 - Coordinated task distribution and communication between team members.
 - Reviewed GitHub branches and pull requests.
-- Verified compatibility between the object classes and phrase module.
-- Completed 23 successful phrase module testing checks.
-- Implemented `ml/predict.py` to load the trained model and return predictions.
-- Integrated the TensorFlow model with the frontend and backend.
-- Created `tests/test_prediction.py`.
+- Managed the integration of different application modules.
+- Verified compatibility between the trained model and the phrase suggestion system.
+- Updated `requirements.txt` with the required dependencies.
+
+**Object prediction (`ml/predict.py`)**
+
+- Implemented trained TensorFlow model loading.
+- Implemented class name loading and object prediction.
+- Added model and class names file validation.
+- Added model output compatibility checking.
+- Implemented missing and empty image validation.
+- Implemented image dimension and RGB channel validation.
+- Created a separate `prepare_image()` function.
+- Maintained compatibility with the FastAPI backend.
+
+**Prediction testing (`tests/test_prediction.py`)**
+
+- Implemented automated testing using five sample images.
+- Implemented correct and incorrect prediction counters.
+- Added automatic accuracy calculation.
+- Added average prediction confidence calculation.
+- Added a summary of incorrectly classified images.
+
+**Phrase module testing (`tests/test_phrases.py`)**
+
+- Implemented 23 automated functional checks.
+- Tested supported labels, context handling and phrase availability.
+- Tested custom phrase creation, retrieval and deletion.
+- Tested duplicate prevention and input validation.
+- Reran the tests after updating the phrase module.
+
+**Automated integration testing (`tests/test_integration.py`)**
+
+- Implemented 31 automated module integration checks.
+- Tested compatibility between model labels and phrase labels.
+- Tested the connection between object prediction and phrase suggestions.
+- Tested prediction confidence values.
+- Tested context-based phrase suggestions and unknown context fallback.
+- Tested phrase changes based on object labels.
+- Tested integration using multiple sample images.
+
+**Manual application testing**
+
 - Compared original and cropped image predictions.
-- Tested multiple object recognition.
-- Tested context-based phrase suggestions and manual label correction.
-- Tested custom phrase creation, persistence and deletion.
+- Tested multiple object selection and recognition.
+- Verified manual label correction and phrase updates.
+- Tested custom phrase persistence.
 - Tested unknown location handling.
-- Completed 8 successful edge-case tests.
-- Updated `requirements.txt`.
-- Collected testing evidence and documented integration results.
+- Completed eight successful edge-case checks.
+- Completed five successful image validation checks.
+- Collected screenshots and documented actual test results.
 
-Independent contributions without AI:
+### Independent Contributions without AI
 
-AI-assisted contributions:
+- Personal contributions included team communication, task coordination, manual execution of tests, observing application behaviour, recording actual prediction results and organising testing evidence.
+- AI-guided activities and assisted programming are acknowledged separately below.
+
+The implemented code was executed and tested locally, with actual results recorded as testing evidence.
 
 ## Diyor — Dataset and Machine Learning
 
