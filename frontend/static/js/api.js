@@ -8,6 +8,7 @@
 const Api = (() => {
   // ngrok shows a warning page to browsers; this header skips it for API calls.
   const HEADERS = { "ngrok-skip-browser-warning": "1" };
+  const speechRequests = new Map();
 
   async function request(method, url, body) {
     const options = { method, headers: { ...HEADERS } };
@@ -54,9 +55,24 @@ const Api = (() => {
 
     /* Server-side speech: returns an audio Blob. Only used when speechStatus says server: true. */
     async speakAudio(text, voice = null) {
-      const res = await fetch("api/speak", { method: "POST", headers: { ...HEADERS, "Content-Type": "application/json" }, body: JSON.stringify({ text, voice }) });
-      if (!res.ok) throw new Error("Speech failed");
-      return res.blob();
+      // Prefetch and Play can overlap; share the in-flight request for the
+      // same phrase and voice, then remove it so later retries can run.
+      const key = JSON.stringify([text, voice]);
+      if (speechRequests.has(key)) return speechRequests.get(key);
+      const request = (async () => {
+        const res = await fetch("api/speak", { method: "POST", headers: { ...HEADERS, "Content-Type": "application/json" }, body: JSON.stringify({ text, voice }) });
+        if (!res.ok) {
+          let detail = `Speech failed (${res.status}).`;
+          try { detail = (await res.json()).detail || detail; } catch (e) { /* keep generic message */ }
+          const error = new Error(detail);
+          error.status = res.status;
+          throw error;
+        }
+        return res.blob();
+      })();
+      speechRequests.set(key, request);
+      try { return await request; }
+      finally { speechRequests.delete(key); }
     },
   };
 })();
