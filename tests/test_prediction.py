@@ -15,12 +15,15 @@ test_images = {
 
 passed = 0
 failed = 0
+total_confidence = 0
+incorrect_predictions = []
 
 for filename, expected in test_images.items():
     image = Image.open("tests/sample_images/" + filename)
     image = image.convert("RGB")
 
     label, confidence = predict_object(image)
+    total_confidence += confidence
 
     print("\nImage:", filename)
     print("Expected:", expected)
@@ -33,8 +36,31 @@ for filename, expected in test_images.items():
     else:
         print("Test FAILED")
         failed += 1
+        incorrect_predictions.append(filename)
 
 print("\n--- Test Summary ---")
 print("Total tests:", len(test_images))
 print("Passed:", passed)
 print("Failed:", failed)
+# Calculate the percentage of correct predictions.
+total_tests = len(test_images)
+
+if total_tests > 0:
+    accuracy = (passed / total_tests) * 100
+    print("Accuracy:", round(accuracy, 2), "%")
+else:
+    print("No images were tested.")
+
+# Calculate average prediction confidence.
+if total_tests > 0:
+    average_confidence = (total_confidence / total_tests) * 100
+    print("Average confidence:", round(average_confidence, 2), "%")
+
+# Display incorrectly classified images.
+print("\nIncorrectly classified images:")
+
+if failed == 0:
+    print("None")
+else:
+    for filename in incorrect_predictions:
+        print("-", filename)
