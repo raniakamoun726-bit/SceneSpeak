@@ -1,3 +1,5 @@
+# AI-assisted: written with the help of an AI assistant (Claude). See CONTRIBUTIONS.md.
+#
 # Counts how many boxes each candidate class has in Open Images.
 #
 # We used this to choose the first class list. It reads the box file that
@@ -68,11 +70,14 @@ def count_boxes(codes):
 def main():
     counts = count_boxes(read_class_codes())
 
-    # Sort the names so the class with the most usable boxes comes first.
-    names = sorted(CANDIDATES, key=lambda n: counts[n]["usable"], reverse=True)
+    # Make pairs (usable boxes, name) so sorting puts the most usable first.
+    pairs = []
+    for name in CANDIDATES:
+        pairs.append((counts[name]["usable"], name))
+    pairs.sort(reverse=True)
 
     print("class, all boxes, usable boxes, photos with a usable box")
-    for name in names:
+    for usable, name in pairs:
         c = counts[name]
         print(name, c["boxes"], c["usable"], len(c["images"]), sep=", ")
 

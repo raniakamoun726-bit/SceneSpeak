@@ -1,3 +1,5 @@
+# AI-assisted: written with the help of an AI assistant (Claude). See CONTRIBUTIONS.md.
+#
 # Downloads a SMALL sample of Open Images V7 for the SceneSpeak classes.
 #
 # It does NOT download the whole dataset. For each class in class_list.py it
