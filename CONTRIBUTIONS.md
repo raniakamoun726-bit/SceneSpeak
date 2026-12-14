@@ -79,7 +79,7 @@ Each team member must document their actual contributions throughout the project
 
 The implemented code was executed and tested locally, with actual results recorded as testing evidence.
 
-## Diyor — Dataset and Machine Learning
+## Diyor - Dataset and Machine Learning
 
 ### Assigned responsibilities:
 - Dataset research.
