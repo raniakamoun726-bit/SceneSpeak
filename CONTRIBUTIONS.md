@@ -164,90 +164,95 @@ AI-assisted contributions:
 - Implemented `get_custom_phrases`, `add_custom_phrase`, `remove_custom_phrase`, and `suggest_phrases` with guidance from an AI assistant (Claude).
 - Implemented `_load_store` and `_save_store`, including JSON file handling and error handling, with the help of an AI assistant (Claude).
 
-## Anis — Speech and Accessibility
+## Anis — Text-to-Speech and Accessibility
 
-### Assigned responsibilities:
-- Text-to-speech functionality.
-- Speech playback controls.
-- Speech accessibility and user experience.
-- Speech module integration and testing.
+### Assigned responsibilities
 
-### Completed contributions:
-- Worked on the initial Python implementation of the text-to-speech module.
-- Set up the required Python libraries and dependencies for speech generation.
-- Worked with the `synthesize()` function to generate speech audio and return the audio data in WAV format.
-- Executed Python code to generate `speech_test.wav` and verified that the audio file played correctly.
-- Worked on connecting the speech module to the FastAPI backend.
-- Tested the speech endpoints and confirmed that audio could be delivered through the backend.
-- Integrated and tested the speech functionality through the SceneSpeak frontend.
-- Worked on the Gemini text-to-speech implementation and tested the available Lumi and Bodi voices.
-- Investigated inconsistent voice playback and unwanted noise at the end of some generated recordings.
-- Worked on improving WAV audio processing and repairing previously generated recordings.
-- Tested the repaired recordings and confirmed that the unwanted noise was removed.
-- Investigated Gemini API errors and identified free-tier request limitations.
-- Worked on improving audio caching to reduce repeated API requests.
-- Improved error handling and browser speech fallback functionality with AI assistance.
-- Reviewed speech accessibility features, including voice selection, playback controls, speed adjustment, and volume control.
-- Verified that the browser's built-in speech worked when the Gemini connection was disabled.
-- Tested the Play and Stop buttons in browser fallback mode.
-- Tested the Slow and Fast speech settings and confirmed that the speaking speed changed.
-- Verified that the speed settings updated correctly using Chrome Developer Tools.
-- Tested the volume slider and confirmed that the speech volume changed.
-- Tested switching between suggested phrases and confirmed that speech playback continued working.
-- Checked that the existing Say it interface worked correctly after the speech improvements.
-- Reviewed the integration between the speech module, FastAPI backend, and frontend.
-- Added automated tests for speech functionality, audio processing, caching, and error handling with AI assistance.
-- Verified that all 10 automated speech and adapter tests passed.
-- Updated the speech module dependencies and related documentation.
-- Managed the development branch and submitted the speech improvements through a GitHub pull request.
+- Text-to-Speech (TTS) implementation and integration.
+- Gemini speech generation and browser speech fallback.
+- Speech playback controls and accessibility features.
+- Speech module testing, debugging and documentation.
 
-### Independent contributions without AI:
-- Set up the local development environment and installed the required Python packages.
-- Ran Python scripts and executed the speech-generation functions to verify the initial implementation.
-- Generated `speech_test.wav` and manually checked that the audio file was created and played correctly.
-- Tested the `synthesize()` function and checked the returned audio format.
-- Started the FastAPI server locally and tested the speech endpoints.
-- Used terminal commands to investigate installation issues and server connection problems.
-- Tested speech playback through the SceneSpeak frontend using different sentences.
-- Manually selected and tested the Lumi and Bodi voices.
-- Identified unwanted noise at the end of some recordings while listening to the generated audio.
-- Compared the original and repaired WAV recordings to check whether the audio quality improved.
-- Investigated inconsistent voice behavior during manual testing.
-- Checked the Google AI Studio usage dashboard and server error messages to understand the Gemini API quota limitations.
-- Tested previously generated recordings to confirm that cached audio played correctly.
-- Launched the application with the Gemini connection disabled to test browser speech fallback.
-- Manually tested the Play and Stop buttons using different sentences.
-- Compared the Slow and Fast speech settings and confirmed an audible difference between them.
-- Used Chrome Developer Tools to verify that the Slow setting updated to `0.75` and the Fast setting updated to `1.1`.
-- Tested the volume slider and confirmed that the speech became quieter and louder.
-- Switched between suggested phrases to verify that speech playback continued working.
-- Checked the Say it interface to confirm that the existing controls remained functional.
-- Reviewed the application behavior and reported issues discovered during testing.
-- Managed the GitHub development branch, resolved merge conflicts, and created a pull request for group review.
+### Completed contributions
 
-### AI-assisted contributions:
-- Used ChatGPT for guidance while developing the initial Python text-to-speech module.
-- Used ChatGPT to understand the speech-generation functions and how audio data is returned.
-- Used ChatGPT to assist with connecting the speech module to the FastAPI backend.
-- Used AI assistance to troubleshoot Python dependency issues, server errors, and integration problems.
-- Used ChatGPT to investigate WAV audio-processing problems and develop improvements to the audio repair process.
-- Used AI assistance to understand Gemini API errors and investigate free-tier request limitations.
-- Used AI assistance to improve audio caching and reduce unnecessary API requests.
-- Used OpenAI Codex to review the existing text-to-speech implementation and identify potential issues.
-- Used Codex to improve the Gemini API integration, WAV audio validation, caching, and error handling.
-- Used Codex to improve browser fallback behavior and speech control accessibility.
-- Used Codex to develop automated tests for speech generation, audio processing, caching, and error handling.
-- Used ChatGPT to guide the manual testing process and organize the results for documentation.
-- Manually reviewed and tested the AI-assisted improvements before submitting them for group review.
+- Worked with the Python Text-to-Speech module and its integration with the FastAPI backend.
+- Worked with Gemini speech generation, voice configuration and WAV audio processing.
+- Reviewed and tested the JavaScript browser speech fallback and accessibility controls.
+- Investigated audio-quality issues, inconsistent voice playback and Gemini API limitations.
+- Tested speech generation, playback controls, speaking speed, volume and voice selection.
+- Executed automated speech tests and documented the results.
+- Managed the Text-to-Speech development branch and prepared the implementation for group integration.
 
-### Testing Summary
+### Independent contributions without AI
 
-The speech module was tested using automated checks and manual testing through the SceneSpeak interface.
+- Configured the Python development environment, installed dependencies and executed the initial speech prototype.
+- Generated and listened to WAV recordings to verify speech output.
+- Started the FastAPI server locally and tested the connection between the backend and frontend.
+- Manually tested the Lumi and Bodi voice options and investigated inconsistent voice playback.
+- Identified unwanted noise at the end of certain WAV recordings and compared the original and repaired audio files.
+- Investigated Gemini API quota limitations using Google AI Studio and server error messages.
+- Tested browser-based speech synthesis with the Gemini connection disabled.
+- Verified the Play and Stop buttons, speech speed, volume adjustment and phrase selection.
+- Used Chrome Developer Tools to confirm the Slow and Fast speaking rates of 0.75 and 1.1.
+- Executed the automated TTS and speech adapter tests using pytest, confirming that all 10 tests passed.
+- Collected testing evidence and documented the observed results.
+- Managed the GitHub development branch, reviewed changes and pushed the updated implementation for group review.
 
-The 10 automated speech and adapter tests passed. Manual testing confirmed that the browser's built-in speech could play and stop sentences, adjust speaking speed, and change volume when the Gemini connection was disabled.
+### Programming implementation and code examples
 
-The Slow and Fast settings were also verified using Chrome Developer Tools, and switching between suggested phrases worked correctly.
+My programming responsibilities covered Python speech generation, audio processing, backend integration and JavaScript speech accessibility.
 
-Previously generated Gemini audio recordings were tested after audio-processing improvements. However, live generation of new recordings using the updated Gemini integration and a separate test with the API key completely absent remain pending.
+The following three code examples are documented in Section 8.0 of the final report:
+
+**1. Gemini Text-to-Speech request (Listing 8.1)**
+
+File: `speech/tts.py`
+
+The `_request_body()` function prepares the Gemini speech-generation request using the selected phrase, speech model and voice configuration. I worked with this implementation and reviewed its functionality through testing.
+
+**2. WAV audio validation (Listing 8.2)**
+
+File: `speech/tts.py`
+
+The `_to_wav()` function validates audio data, checks WAV formatting and processes audio samples. I identified audio-quality problems during manual testing and verified the results of the audio-processing improvements.
+
+**3. Browser speech fallback (Listing 8.5)**
+
+File: `frontend/static/js/speech.js`
+
+This implementation uses JavaScript's Web Speech API to read selected phrases aloud when browser speech synthesis is required. It applies the selected speaking speed and volume settings. I manually tested its functionality, including playback controls and accessibility settings.
+
+### AI-assisted contributions
+
+**ChatGPT**
+
+- Assisted with the initial Python Text-to-Speech implementation and Gemini API integration.
+- Provided guidance on speech-generation functions and FastAPI communication.
+- Assisted with investigating WAV audio-processing problems and Gemini API limitations.
+- Supported troubleshooting, technical explanations and documentation.
+
+**OpenAI Codex**
+
+- Assisted with improving Gemini speech-generation requests and voice configuration.
+- Improved WAV audio conversion, validation and cached-audio repair.
+- Assisted with audio caching and error handling.
+- Improved JavaScript browser speech fallback and accessibility functionality.
+- Assisted with developing automated tests for speech generation, caching, audio processing and backend communication.
+
+### Testing summary and results
+
+The Text-to-Speech module was tested using automated tests and manual verification.
+
+All **10 automated TTS and speech adapter tests passed** using mocked Gemini responses.
+
+Manual testing confirmed that browser speech fallback, Play and Stop controls, speaking speed, volume adjustment and phrase selection operated correctly.
+
+The Slow and Fast playback settings were verified using Chrome Developer Tools, returning values of 0.75 and 1.1, respectively.
+
+Previously affected WAV recordings were tested after audio-processing improvements, and the tested samples played without the previously observed noise.
+
+New live audio generation using the revised Gemini implementation and a separate end-to-end test without an API key remained pending verification.
+
+Detailed implementation explanations and testing evidence are provided in Section 8.0 of the final report.
 
 Detailed results are documented in `tests/TEST_RESULTS.md`.
