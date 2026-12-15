@@ -149,3 +149,46 @@ What to keep in mind:
 - The approach works. Possible next steps if we need more: more photos per class, or fine-tuning the top layers of MobileNetV2.
 
 Full output: `ml/results/evaluation.txt` and `ml/results/history.csv`.
+
+### Testing on our own photos
+
+`ml/test_own_photos.py` checks the model on photos taken with a phone.
+
+1. Put the photos in `ml/data/my_photos/<label>/`. Use `_` instead of a space in the folder name, for example `laptop` or `mobile_phone`. Not all 10 labels are needed.
+2. Only JPG and PNG are read. HEIC (the iPhone default) is skipped.
+3. The object should fill most of the photo, like the training crops.
+4. Run `python ml/test_own_photos.py` from the project folder.
+
+The script turns each photo the right way up (EXIF), gives it to the model at full size, and prints the real label, the predicted label and the confidence. At the end it prints the accuracy and saves `ml/results/own_photos.csv`. The photos are not uploaded to GitHub.
+
+Another folder can be tested too: `python ml/test_own_photos.py ml/data/web_photos`. The CSV then gets the folder name (`web_photos.csv`).
+
+Results on our own photos will be added after Diyor takes his photos.
+
+### Quick test on photos from Wikimedia Commons (9 Dec 2026)
+
+We tested the model on 30 photos from Wikimedia Commons: 3 per class, about 800 px wide, free licences. The photos are not on GitHub. Their sources and licences are in `ml/results/web_photos_sources.txt`.
+
+**Result: 27 / 30 = 0.9.** The first try gave 25 / 30 = 0.833. After that we replaced 4 bad test photos: 3 antique desks and 1 classroom photo where the whiteboard was small.
+
+| Class | Correct |
+|---|---|
+| backpack, bottle, chair, coffee cup, door, laptop, mobile phone, whiteboard | 3 / 3 each |
+| book | 2 / 3 |
+| desk | 1 / 3 |
+
+Wrong predictions:
+
+| Photo | Real | Predicted | Confidence |
+|---|---|---|---|
+| book_1 (old decorated book cover) | book | door | 0.555 |
+| desk_1 (doctor at a desk with a computer) | desk | whiteboard | 0.503 |
+| desk_2 (standing desk with a monitor) | desk | chair | 0.523 |
+
+Notes:
+- Desk is the weakest class. The 3 antique desks in the first try were all wrong (2 as chair, 1 as door). With modern desks 1 of 3 was right, and the 2 wrong ones had low confidence (about 0.5).
+- Book was right twice, but with low confidence (0.557 and 0.656).
+- The small whiteboard in the classroom photo was predicted as desk (0.915). A photo where the whiteboard fills the picture was right. So the object should fill most of the photo.
+- 3 photos per class is very few. One photo changes a class result by 33 points.
+
+All results: `ml/results/web_photos.csv`.

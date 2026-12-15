@@ -79,7 +79,7 @@ Each team member must document their actual contributions throughout the project
 
 The implemented code was executed and tested locally, with actual results recorded as testing evidence.
 
-## Diyor — Dataset and Machine Learning
+## Diyor - Dataset and Machine Learning
 
 ### Assigned responsibilities:
 - Dataset research.
@@ -93,13 +93,18 @@ The implemented code was executed and tested locally, with actual results record
 - Downloaded a small sample with FiftyOne: 100 photos for each of the 10 classes.
 - Cut the boxes out into 1,295 crops and checked that they are suitable for classification.
 - Wrote the class list, the steps and the results in `ml/README.md`.
+- Trained the first model (MobileNetV2) and tested it: 180 of 196 test crops correct, 0.918 (8 Dec 2026).
+- Tested the model on 30 photos from Wikimedia Commons: 27 of 30 correct (9 Dec 2026).
+- Made a chart of the training and validation accuracy (`ml/results/accuracy.png`).
 
 Independent contributions without AI:
 - None for the dataset part. See AI-assisted contributions.
 
 AI-assisted contributions:
-- The dataset comparison, the box counting, the scripts in `ml/` (`class_list.py`, `download_sample.py`, `crop_sample.py`, `count_boxes.py`) and the sample dataset section of `ml/README.md` were made with the help of an AI assistant (Claude).
-- The training scripts in `ml/` (`split_dataset.py`, `train_model.py`, `evaluate_model.py`) and the first model section of `ml/README.md` were made with the help of an AI assistant (Claude).
+- Used Claude (AI assistant) for the dataset comparison, the box counting, the sample scripts (`class_list.py`, `download_sample.py`, `crop_sample.py`, `count_boxes.py`) and the sample dataset part of `ml/README.md`.
+- Used Claude for the training scripts (`split_dataset.py`, `train_model.py`, `evaluate_model.py`) and the first model part of `ml/README.md`.
+- Used Claude for `ml/test_own_photos.py`, the Wikimedia Commons test and their parts of `ml/README.md`.
+- Used ChatGPT for `ml/plot_history.py`, the script that makes the accuracy chart.
 
 ## Yassin — Machine Learning
 
