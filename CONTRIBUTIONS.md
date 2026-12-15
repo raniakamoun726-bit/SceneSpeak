@@ -116,10 +116,58 @@ AI-assisted contributions:
 
 ### Completed contributions:
 
-Independent contributions without AI:
+**Model performance analysis**
 
-AI-assisted contributions:
+- Evaluated the classification performance of the MobileNetV2 model using the existing confusion matrix containing 196 test samples.
+- Calculated precision, recall and F1-score for all ten object classes.
+- Calculated the macro F1-score to evaluate performance across all classes equally.
+- Identified classification weaknesses and analysed false positive and false negative predictions.
+- Investigated the impact of incorrect object recognition on SceneSpeak's phrase suggestion functionality.
 
+**Evaluation verification module (`check_results.py`)**
+
+- Prepared a Python-based evaluation module with AI assistance.
+- Included automatic calculation of classification performance metrics.
+- Included confusion matrix consistency checks against the original evaluation results.
+- Added validation for incorrect matrix dimensions, negative values and inconsistent classification counts.
+- Included division-by-zero handling during metric calculations.
+- Generated a CSV file containing the calculated evaluation metrics (`scores.csv`).
+
+**Automated evaluation testing (`test_check_results.py`)**
+
+- Prepared seven automated verification tests using Python's unittest framework.
+- Verified the original classification counts and calculated performance metrics.
+- Tested the detection of transposed confusion matrices and inconsistent classification results.
+- Tested missing matrix values, negative counts and classes with zero predictions.
+- Demonstrated how classification errors can change while overall accuracy remains unchanged.
+
+**Testing summary and results**
+
+- Overall classification accuracy: 91.84% (180/196).
+- Macro F1-score: 91.52%.
+- Lowest precision: Whiteboard (81.82%).
+- Lowest F1-score: Door (84.62%).
+- Automated evaluation verification tests: 7/7 passed during the initial AI-assisted execution.
+
+**Technical documentation**
+
+- Prepared Section 4.5.6 covering precision, recall and F1-score analysis.
+- Prepared Section 4.5.7 covering automated evaluation verification and testing.
+- Documented classification limitations and their impact on application functionality.
+
+### Independent contributions without AI:
+
+- Selected a misclassification case from the original confusion matrix.
+- Manually determined the expected changes in classification counts before executing the verification exercise.
+- Compared the expected results with the actual verification outputs.
+- Independently explained why changes in individual classification results may remain undetected when relying only on overall accuracy.
+- Recorded the verification results and personal observations.
+### AI-assisted contributions:
+
+- Used ChatGPT to generate the Python evaluation and verification scripts (`check_results.py`, `test_check_results.py` and `run_check.py`).
+- Used ChatGPT to assist with confusion matrix validation, exception handling, classification metric calculations and automated test case generation.
+- Used Claude to extract the evaluation data, execute the initial verification tests and assist with technical documentation.
+- Python's csv, statistics and unittest modules were used for data processing, statistical calculations and automated testing.
 ## Sodiq — Frontend and Backend
 
 ### Assigned responsibilities:
