@@ -116,8 +116,12 @@ Testing commands were executed locally, and actual results were personally obser
 - Cut the boxes out into 1,295 crops and checked that they are suitable for classification.
 - Wrote the class list, the steps and the results in `ml/README.md`.
 - Trained the first model (MobileNetV2) and tested it: 180 of 196 test crops correct, 0.918 (8 Dec 2026).
-- Tested the model on 30 photos from Wikimedia Commons: 27 of 30 correct (9 Dec 2026).
+- Tested the model on 30 photos from Wikimedia Commons: 25 of 30 correct on the first try, 27 of 30 after replacing 4 photos (9 Dec 2026).
 - Made a chart of the training and validation accuracy (`ml/results/accuracy.png`).
+
+Personally performed work (using the AI-assisted scripts listed below, same text as Sections 3.6.1 and 4.6.1 of the report):
+- Dataset: I ran the dataset preparation pipeline to download, crop and split the 1,295 images, verified the generated folder structure and class counts against crops.csv, and inspected crop dimensions and visual quality issues (such as occlusion and background clutter) prior to model training.
+- Model: I ran the MobileNetV2 training script on the prepared dataset, monitored training and validation metrics across epochs, and evaluated the saved model on the held-out test set. I also analysed misclassifications using the confusion matrix and confidence scores, and documented the model's limitations.
 
 Independent contributions without AI:
 - None for the dataset part. See AI-assisted contributions.
@@ -127,6 +131,7 @@ AI-assisted contributions:
 - Used Claude for the training scripts (`split_dataset.py`, `train_model.py`, `evaluate_model.py`) and the first model part of `ml/README.md`.
 - Used Claude for `ml/test_own_photos.py`, the Wikimedia Commons test and their parts of `ml/README.md`.
 - Used ChatGPT for `ml/plot_history.py`, the script that makes the accuracy chart.
+- Used Claude to help draft the text of Sections 3.0 and 4.0 of the report.
 
 ## Yassin — Machine Learning
 
