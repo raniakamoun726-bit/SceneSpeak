@@ -196,7 +196,7 @@ AI-assisted contributions:
 - Used ChatGPT to assist with confusion matrix validation, exception handling, classification metric calculations and automated test case generation.
 - Used Claude to extract the evaluation data, execute the initial verification tests and assist with technical documentation.
 - Python's csv, statistics and unittest modules were used for data processing, statistical calculations and automated testing.
-## Sodiq — Frontend and Backend
+## Sodiq - Frontend and Backend
 
 ### Assigned responsibilities:
 - HTML, CSS and JavaScript development.
@@ -207,9 +207,53 @@ AI-assisted contributions:
 
 ### Completed contributions:
 
-Independent contributions without AI:
+**Frontend (`frontend/`, HTML, CSS and vanilla JavaScript)**
 
-AI-assisted contributions:
+- Built the full user flow in `index.html`: take or choose a photo, circle the object, see the recognised label and change it, choose a context, pick or write a phrase, and read it aloud.
+- Built the visual design in four CSS files (`tokens.css`, `base.css`, `components.css`, `screens.css`) with large touch targets, readable fonts (Atkinson Hyperlegible Next and Lexend) and the SceneSpeak logo.
+- Split the JavaScript into small modules: `app.js` (screens and state), `api.js` (server calls), `lasso.js` (drawing on the photo), `labels.js`, `speech.js` and `ui.js`.
+- Added a "My phrases" screen where the user can save and delete their own phrases.
+
+**Object selection and cropping (`frontend/static/js/lasso.js`)**
+
+- Implemented free-hand circling of an object on the photo, which is then cropped and sent to the model.
+- Extended it so the user can circle up to 3 objects, numbered 1 to 3, with Undo for the last circle. Each area is cropped and recognised on its own.
+- Added number tabs on "What is it?" and "What to say", so each circled object keeps its own label and phrases.
+- When the user corrects a prediction, the screen shows "You chose ...".
+
+**Context selection**
+
+- Added context chips with "General" as the default, matching the phrase module.
+- Added "Somewhere else", where the user can type their own place. The last 3 typed places are remembered on the device, and typed places use the General phrases.
+
+**FastAPI backend (`backend/`, `main.py`)**
+
+- Wrote `backend/server.py`, which serves the frontend and the API: labels, contexts, predict, phrases, custom phrases, speech status and speak.
+- Connected the phrase module directly through `communication/phrases.py`.
+- Wrote `backend/model_adapter.py` and `backend/speech_adapter.py`, so the app picks up `ml/predict.py` and `speech/tts.py` as soon as they exist and uses placeholders until then. This let the frontend be built and tested before the model and speech modules were finished.
+- Added a temporary prediction ("laptop", shown as "Temporary prediction") until the TensorFlow model was ready.
+- Wrote `main.py` to start the server and added fastapi, uvicorn and python-multipart to `requirements.txt`.
+
+**Speech controls and first Gemini speech version**
+
+- Added the speech controls on the "Say it" screen for Anis's text-to-speech: Play, Stop, Speed (Slow, Normal, Fast) and Volume, remembered on the device.
+- Added the first version of `speech/tts.py` with Gemini text-to-speech and the Lumi and Bodi voices, an audio cache in `speech/cache/`, the API key read from a git-ignored `.env` file, a voice switch on the "Say it" screen, and a fallback to the device voice if Gemini fails. Anis later improved and tested this module.
+
+**Documentation**
+
+- Wrote `frontend/README.md`, which explains the user flow, every frontend file and every API endpoint, and the setup steps for the Gemini key.
+
+### Independent contributions without AI:
+- Tested the app myself in the browser and on my phone: taking and choosing photos, circling objects, changing labels, choosing contexts and phrases, and reading them aloud.
+- Checked the app again after each UI change (temporary prediction, General context, speech controls, several circled objects and typed places).
+- Designed the screens and decided how the user moves through them.
+
+### AI-assisted contributions:
+- Used Claude (AI assistant) to write the frontend code (`index.html`, the CSS files and the JavaScript modules), including the object circling and cropping in `lasso.js`.
+- Used Claude to write the FastAPI backend (`backend/server.py`, `backend/model_adapter.py`, `backend/speech_adapter.py` and `main.py`).
+- Used Claude for the first version of `speech/tts.py` (Gemini text-to-speech, voices, cache and fallback).
+- Used Claude to update the UI when the requirements changed (temporary prediction, General context, speech controls, several circled objects and typed places).
+- Used Claude to write `frontend/README.md`.
 
 ## Zeng Xuan — Phrase Suggestion System
 
