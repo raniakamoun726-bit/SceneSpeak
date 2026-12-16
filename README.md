@@ -59,4 +59,4 @@ The trained model is provided separately from the GitHub repository due to file 
 
 ## Academic Project
 
-Developed for AIT102 — Python and TensorFlow Programming at Xiamen University Malaysia.
+Developed for AIT102: Python and TensorFlow Programming at Xiamen University Malaysia.
