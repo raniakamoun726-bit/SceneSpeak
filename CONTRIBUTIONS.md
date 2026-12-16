@@ -258,7 +258,7 @@ AI-assisted contributions:
 - Configured the Python development environment, installed dependencies and executed the initial speech prototype.
 - Generated and listened to WAV recordings to verify speech output.
 - Started the FastAPI server locally and tested the connection between the backend and frontend.
-- Manually tested the Lumi and Bodi voice options and investigated inconsistent voice playback.
+- Tested Lumi and Bodi through live Gemini API requests on 16 December 2026, saved and played both WAV recordings, and checked their audio quality.
 - Identified unwanted noise at the end of certain WAV recordings and compared the original and repaired audio files.
 - Investigated Gemini API quota limitations using Google AI Studio and server error messages.
 - Tested browser-based speech synthesis with the Gemini connection disabled.
@@ -321,7 +321,7 @@ The Slow and Fast playback settings were verified using Chrome Developer Tools, 
 
 Previously affected WAV recordings were tested after audio-processing improvements, and the tested samples played without the previously observed noise.
 
-New live audio generation using the revised Gemini implementation and a separate end-to-end test without an API key remained pending verification.
+Live Gemini speech generation was successfully tested using both Lumi and Bodi on 16 December 2026. Both recordings played clearly without unwanted noise. A separate end-to-end test without an API key has not been performed.
 
 Detailed implementation explanations and testing evidence are provided in Section 8.0 of the final report.
 
