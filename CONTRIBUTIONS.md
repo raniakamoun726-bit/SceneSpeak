@@ -74,10 +74,32 @@ Each team member must document their actual contributions throughout the project
 
 ### Independent Contributions without AI
 
-- Personal contributions included team communication, task coordination, manual execution of tests, observing application behaviour, recording actual prediction results and organising testing evidence.
-- AI-guided activities and assisted programming are acknowledged separately below.
+- Developed the initial structure and code of the object prediction module (`ml/predict.py`), including model loading, class label loading, image preparation and prediction logic.
+- Implemented initial model and image input validation checks.
+- Prepared the initial structure of the prediction and automated testing scripts.
+- Coordinated task distribution, team communication and module integration.
+- Reviewed and merged GitHub pull requests.
+- Collected sample photographs and executed testing commands locally.
+- Performed manual and edge-case testing, compared original and cropped image predictions and verified application behaviour.
+- Recorded actual testing results, identified incorrect predictions and collected testing evidence.
 
-The implemented code was executed and tested locally, with actual results recorded as testing evidence.
+### AI-assisted Contributions
+
+- Used ChatGPT to review, debug, correct and improve the initial implementation of `ml/predict.py`.
+- Used ChatGPT to refine input validation, error handling and prediction logic.
+- Used ChatGPT to assist with correcting and improving `tests/test_prediction.py`, `tests/test_phrases.py` and `tests/test_integration.py`.
+- Used ChatGPT to obtain testing commands, technical guidance and troubleshooting assistance.
+- Used ChatGPT to assist with drafting and organising Section 5.0 of the final report.
+
+### Testing Summary and Results
+
+- Image validation checks: 5/5 passed.
+- Phrase functionality checks: 23/23 passed.
+- Edge-case testing: 8/8 passed.
+- Original image recognition: 3/5 correct (60%).
+- Cropped image recognition: 5/5 correct (100%).
+
+Testing commands were executed locally, and actual results were personally observed and verified. Detailed implementation explanations and testing evidence are provided in Section 5.0 of the final report.
 
 ## Diyor - Dataset and Machine Learning
 
