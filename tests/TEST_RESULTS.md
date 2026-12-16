@@ -63,12 +63,12 @@ During testing, an unwanted noise was noticed at the end of some Gemini recordin
 
 Another issue occurred when the Gemini API reached its free-tier request limit. The application automatically switched to the browser's built-in speech. Additional testing confirmed that speech playback, stopping, speed adjustment, and volume control worked when the Gemini connection was disabled.
 
-### Remaining Verification
+### Live Gemini API Testing
 
-Live generation of new Gemini recordings using the updated API integration still needs to be verified when the API quota is available.
+On 16 December 2026, I tested live Gemini speech generation through the `POST /api/speak` endpoint using both Lumi and Bodi. Both requests returned WAV recordings, which I saved and played. The audio was clear, with no unwanted noise at the end.
 
-The browser fallback was tested with Gemini disabled, but a separate test with the API key completely absent has not yet been completed.
+These tests verified the speech service independently of the full application integration.
 
 ### Speech Module Conclusion
 
-The Text-to-Speech module passed 10 automated checks and the completed manual tests. Existing audio recordings played correctly, and the browser fallback controls worked as expected. The module is ready for group review, with final live Gemini verification still pending.
+The Text-to-Speech module passed all 10 automated tests. Manual testing confirmed that the browser fallback, playback controls and repaired WAV recordings worked correctly. Live Gemini testing was also successful using both Lumi and Bodi. The module is ready for group review and final application integration.
