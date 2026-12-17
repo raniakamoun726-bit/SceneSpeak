@@ -163,7 +163,7 @@ The script turns each photo the right way up (EXIF), gives it to the model at fu
 
 Another folder can be tested too: `python ml/test_own_photos.py ml/data/web_photos`. The CSV then gets the folder name (`web_photos.csv`).
 
-Results on our own photos will be added after Diyor takes his photos.
+The own-photo testing script was prepared but the planned evaluation was not completed within the project timeframe. This script remains available for future model evaluation.
 
 ### Quick test on photos from Wikimedia Commons (9 Dec 2026)
 
